@@ -58,3 +58,19 @@ Chronological record of the build. Times are local (Pacific).
   configurations), saved every raw result, including failures, in
   `docs/evaluation/v2/`.
 - Playwright first-expedition E2E passes on the production build.
+
+## 2026-12-13 · Préparation des assets artistiques externes
+
+- Rédigé `docs/ART_ASSET_MANIFEST.md` : viewport et coordonnées, taille du
+  personnage, formats de sprites, animations, couches de parallaxe, besoins par
+  région, textures de terrain, composants morphologiques, ancres/articulations
+  des organismes, station, instruments, transparence, arborescence, intégration
+  PixiJS, classification indispensable/réutilisable/procédural.
+- Ajouté le registre d'assets (`src/lib/art/manifest.ts`) et le chargeur
+  (`src/lib/art/loader.ts`) avec index de livraison optionnel
+  (`static/art/manifest.json`) et repli procédural intégral.
+- La scène Pixi charge désormais les fonds de parallaxe, le spritesheet du
+  personnage, les POI et les parties d'organismes s'ils existent, sans jamais
+  détruire les textures partagées ; la génération dynamique est conservée.
+- Tests : 89 tests Vitest (dont l'intégrité du manifeste d'art).
+- ANA-296 reste In Progress : les assets définitifs ne sont pas encore livrés.

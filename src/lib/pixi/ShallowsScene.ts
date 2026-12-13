@@ -8,11 +8,12 @@
  * Browser-only. ShallowsCanvas owns the lifecycle and always destroys the
  * application, listeners and display tree on unmount.
  */
-import { Application, Container, Graphics, Text } from 'pixi.js';
+import { AnimatedSprite, Application, Container, Graphics, Sprite, Text } from 'pixi.js';
 import type { DiscoveryState, PoiKind, PointOfInterest } from '$lib/domain/types';
 import { noise01 } from '$lib/sim/rng';
 import { GENESIS_SEED } from '$lib/sim/world';
 import type { RegionDefinition, SpeciesMorphology } from '$lib/v2/contracts';
+import type { ArtLibrary } from '$lib/art/loader';
 
 const H = 900;
 const WORLD_WIDTH = 4600;
@@ -113,18 +114,23 @@ export class ShallowsScene {
 	private terrain = { amplitude: 46, frequency: 0.0013, base: TERRAIN_BASE };
 	private accent = COLORS.mineral;
 	private speciesMorphology: Record<string, SpeciesMorphology> = {};
+	private art: ArtLibrary | undefined;
+	private explorerSprite: AnimatedSprite | null = null;
+	private explorerAnimation = '';
 
 	private constructor(
 		app: Application,
 		host: HTMLElement,
 		pois: PointOfInterest[],
 		callbacks: SceneCallbacks,
-		region?: RegionDefinition
+		region?: RegionDefinition,
+		art?: ArtLibrary
 	) {
 		this.app = app;
 		this.host = host;
 		this.callbacks = callbacks;
 		this.region = region;
+		this.art = art;
 		if (region) {
 			this.terrain = { amplitude: region.terrain.groundAmplitude, frequency: region.terrain.groundFrequency, base: TERRAIN_BASE };
 			this.accent = REGION_ACCENTS[region.biome];
@@ -139,6 +145,7 @@ export class ShallowsScene {
 
 		this.buildSky();
 		this.buildFarRidges();
+		this.buildArtBackground();
 		this.buildMidground();
 		this.buildMist();
 		this.buildGround();
@@ -147,7 +154,10 @@ export class ShallowsScene {
 		this.buildMotes();
 		for (const poi of pois) this.createPoi(poi);
 		this.playerLayer.addChild(this.playerArt);
+		this.buildExplorerSprite();
 		this.attachInput();
+		this.host.dataset.artLoaded = String(art?.loaded.length ?? 0);
+		this.host.dataset.artMissing = String(art?.missing.length ?? 0);
 		this.layout();
 		app.ticker.add(this.tick);
 	}
@@ -156,7 +166,8 @@ export class ShallowsScene {
 		host: HTMLElement,
 		pois: PointOfInterest[],
 		callbacks: SceneCallbacks,
-		region?: RegionDefinition
+		region?: RegionDefinition,
+		art?: ArtLibrary
 	): Promise<ShallowsScene> {
 		const app = new Application();
 		await app.init({
@@ -168,7 +179,7 @@ export class ShallowsScene {
 			preference: 'webgl'
 		});
 		host.appendChild(app.canvas);
-		return new ShallowsScene(app, host, pois, callbacks, region);
+		return new ShallowsScene(app, host, pois, callbacks, region, art);
 	}
 
 	/** Terrain profile of the active region (instance, region-dependent). */
@@ -220,6 +231,57 @@ export class ShallowsScene {
 		moon.circle(1474, 132, 18).fill({ color: COLORS.voidDeep, alpha: 0.1 });
 		moon.circle(1520, 170, 10).fill({ color: COLORS.voidDeep, alpha: 0.08 });
 		this.skyLayer.addChild(moon);
+	}
+
+	/** Optional painted parallax layers; procedural layers remain underneath. */
+	private buildArtBackground(): void {
+		if (!this.art || !this.region) return;
+		const layers: { key: string; container: Container; factor: number }[] = [
+			{ key: `bg.${this.region.biome}.sky`, container: this.skyLayer, factor: 0.02 },
+			{ key: `bg.${this.region.biome}.far`, container: this.farLayer, factor: 0.08 },
+			{ key: `bg.${this.region.biome}.mid`, container: this.midLayer, factor: 0.16 },
+			{ key: `bg.${this.region.biome}.ridge`, container: this.ridgeLayer, factor: 0.3 }
+		];
+		for (const layer of layers) {
+			const texture = this.art.get(layer.key);
+			if (!texture) continue;
+			const sprite = new Sprite(texture);
+			const span = 1600 + (WORLD_WIDTH - 1600) * layer.factor + 1600;
+			sprite.width = span;
+			sprite.height = DESIGN_HEIGHT;
+			layer.container.addChild(sprite);
+		}
+	}
+
+	/** Optional animated explorer spritesheet; procedural avatar otherwise. */
+	private buildExplorerSprite(): void {
+		const idle = this.art?.animations.idle;
+		if (!idle?.length) return;
+		this.explorerSprite = new AnimatedSprite(idle);
+		this.explorerSprite.anchor.set(0.5, 1);
+		this.explorerSprite.animationSpeed = 0.12;
+		this.explorerSprite.play();
+		this.playerLayer.addChild(this.explorerSprite);
+		this.playerArt.visible = false;
+	}
+
+	private updateExplorerSprite(): void {
+		const sprite = this.explorerSprite;
+		if (!sprite) return;
+		const animations = this.art?.animations ?? {};
+		const walking = Math.abs(this.player.vx) > 10 && this.player.grounded;
+		const running = Math.abs(this.player.vx) > 320;
+		const state = !this.player.grounded ? (this.player.vy < 0 ? 'jump' : 'fall') : running ? 'run' : walking ? 'walk' : 'idle';
+		const frames = animations[state] ?? animations.idle;
+		if (frames?.length && this.explorerAnimation !== state) {
+			this.explorerAnimation = state;
+			sprite.textures = frames;
+			sprite.animationSpeed = state === 'run' ? 0.28 : state === 'walk' ? 0.2 : state === 'jump' ? 0.16 : 0.1;
+			sprite.gotoAndPlay(0);
+		}
+		sprite.x = this.player.x;
+		sprite.y = this.player.y;
+		sprite.scale.x = this.player.facing;
 	}
 
 	private ridge(y: number, color: number, alpha: number, jag: number, key: string): Graphics {
@@ -489,13 +551,23 @@ export class ShallowsScene {
 		glow.circle(0, -34, poi.radius + 22).fill({ color: glowColor, alpha: 0.05 });
 		container.addChild(glow);
 
-		const art = new Graphics();
 		const speciesId = poi.id.startsWith('POI-SPECIES-') ? poi.id.slice('POI-SPECIES-'.length) : null;
 		const morphology = speciesId ? this.speciesMorphology[speciesId] : undefined;
-		if (morphology) this.drawSpeciesMorphology(art, morphology);
-		else this.drawPoiArt(art, poi.kind);
-		art.scale.set(1.65);
-		container.addChild(art);
+		if (morphology && this.buildOrganismSprites(container, morphology)) {
+			// modular sprites composed from generated morphology
+		} else {
+			const drawn = new Graphics();
+			if (morphology) this.drawSpeciesMorphology(drawn, morphology);
+			else this.drawPoiArt(drawn, poi.kind);
+			drawn.scale.set(1.65);
+			container.addChild(drawn);
+		}
+		const poiTexture = this.art?.get(`poi.${this.region?.biome ?? 'SHALLOWS'}.${poiKindAsset(poi.kind)}`);
+		if (poiTexture) {
+			const sprite = new Sprite(poiTexture);
+			sprite.anchor.set(0.5, 1);
+			container.addChild(sprite);
+		}
 
 		const ring = new Graphics();
 		ring.ellipse(0, 6, poi.radius + 18, 10).stroke({ color: COLORS.parchment, alpha: 0.5, width: 1 });
@@ -603,6 +675,75 @@ export class ShallowsScene {
 			}
 			g.circle(0, -58, 4.4).fill({ color: glow, alpha: 0.5 + morph.glow * 0.4 });
 		}
+	}
+
+	/**
+	 * Compose a generated organism from modular part textures when they exist.
+	 * Returns false when no core texture is available (procedural fallback).
+	 */
+	private buildOrganismSprites(container: Container, morph: SpeciesMorphology): boolean {
+		const art = this.art;
+		if (!art) return false;
+		const coreName =
+			morph.bodyPlan === 'radial'
+				? 'core-radial-center'
+				: morph.bodyPlan === 'stalk'
+					? 'core-stalk-bulb'
+					: morph.bodyPlan === 'crawler'
+						? 'core-crawler-head'
+						: morph.bodyPlan === 'drift'
+							? 'core-drift-bell'
+							: 'core-filament-node';
+		const core = art.get(`organism.${morph.bodyPlan}.${coreName}`);
+		if (!core) return false;
+		const tint = hslToHex(morph.hue, 0.34, 0.45);
+		const light = hslToHex(morph.hue, 0.4, 0.64);
+		const root = new Container();
+		root.y = 4;
+		const coreSprite = new Sprite(core);
+		coreSprite.anchor.set(0.5, 1);
+		coreSprite.tint = light;
+		root.addChild(coreSprite);
+
+		const segments = Math.max(1, Math.min(14, morph.segments));
+		for (let i = 0; i < segments; i++) {
+			const texture = art.get(`organism.${morph.bodyPlan}.segment-0${(i % 2) + 1}`);
+			if (!texture) continue;
+			const seg = new Sprite(texture);
+			seg.anchor.set(0.5, 0.5);
+			seg.x = (i - segments / 2) * 14;
+			seg.y = -18 - Math.sin(i * 0.9) * 6;
+			seg.scale.set(0.8 - i * 0.03);
+			seg.tint = i % 2 ? tint : light;
+			root.addChild(seg);
+		}
+		for (const appendage of morph.appendages) {
+			const texture = art.get(`organism.appendage.${appendage.type}`);
+			if (!texture) continue;
+			for (let i = 0; i < Math.min(6, appendage.count); i++) {
+				const sprite = new Sprite(texture);
+				const side = i % 2 === 0 ? 1 : -1;
+				sprite.anchor.set(0.5, 1);
+				sprite.x = side * (14 + i * 5);
+				sprite.y = -24 - i * 4;
+				sprite.rotation = side * (0.4 + i * 0.08);
+				sprite.scale.set(0.6 + appendage.lengthCm / 80);
+				sprite.tint = tint;
+				root.addChild(sprite);
+			}
+		}
+		const glowTexture = art.get('organism.glow.organ-glow');
+		if (glowTexture && morph.glow > 0.15) {
+			const glow = new Sprite(glowTexture);
+			glow.anchor.set(0.5, 0.5);
+			glow.y = -30;
+			glow.blendMode = 'add';
+			glow.alpha = morph.glow * 0.7;
+			glow.scale.set(1.2);
+			root.addChild(glow);
+		}
+		container.addChild(root);
+		return true;
 	}
 
 	private drawPoiArt(g: Graphics, kind: PoiKind): void {
@@ -762,7 +903,7 @@ export class ShallowsScene {
 		window.removeEventListener('keyup', this.onKeyUp);
 		window.removeEventListener('resize', this.layout);
 		this.app.ticker.remove(this.tick);
-		this.app.destroy(true, { children: true, texture: true });
+		this.app.destroy(true, { children: true, texture: false });
 	}
 
 	/* ---------------------------------- tick --------------------------------- */
@@ -916,6 +1057,7 @@ export class ShallowsScene {
 	}
 
 	private drawPlayer(): void {
+		this.updateExplorerSprite();
 		const g = this.playerArt;
 		g.clear();
 		const x = this.player.x;
@@ -984,6 +1126,23 @@ export class ShallowsScene {
 				y: Math.round((view.container.y + this.poiLayer.y) * this.scale + this.worldLayer.y)
 			}))
 		);
+	}
+}
+
+function poiKindAsset(kind: PoiKind): string {
+	switch (kind) {
+		case 'STATION':
+			return 'station';
+		case 'SEALED_FAULT':
+			return 'fault';
+		case 'VEYRITE':
+			return 'veyrite';
+		case 'LITHARA':
+			return 'lithara';
+		case 'AURALIS':
+			return 'auralis';
+		case 'KORU':
+			return 'koru';
 	}
 }
 

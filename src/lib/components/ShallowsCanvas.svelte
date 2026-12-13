@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ShallowsScene } from '$lib/pixi/ShallowsScene';
+	import { loadArt } from '$lib/art/loader';
 	import { SHALLOWS_POIS } from '$lib/sim/world';
 	import type { DiscoveryState } from '$lib/domain/types';
 
@@ -33,7 +34,8 @@
 
 	onMount(() => {
 		let disposed = false;
-		ShallowsScene.create(host, pois, { onSelect, onNearby }, region)
+		loadArt()
+			.then((art) => ShallowsScene.create(host, pois, { onSelect, onNearby }, region, art))
 			.then((s) => {
 				if (disposed) {
 					s.destroy();
