@@ -1,0 +1,22 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "genesis",
+	"main": ".cloudflare/output/v1/workers/default/bundle/index.js",
+	"compatibility_date": "2026-12-08",
+	"compatibility_flags": ["nodejs_compat"],
+	"assets": {
+		"directory": ".cloudflare/output/v1/workers/default/assets",
+		"binding": "ASSETS"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "genesis-db",
+			"database_id": "REPLACE_WITH_D1_DATABASE_ID",
+			"migrations_dir": "migrations"
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
+}

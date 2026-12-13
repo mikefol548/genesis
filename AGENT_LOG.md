@@ -1,0 +1,33 @@
+# Agent log
+
+Chronological record of the build. Times are local (Pacific).
+
+## 2026-12-13
+
+- Audited the working directory: empty, not a git repository; SSD mounted.
+- Retrieved the Genesis Linear project (P-ANA-3), 6 milestones and all 76
+  issues (22 parents ANA-81…102 + 54 subtasks) with full descriptions and
+  relations through the Linear MCP endpoint; documented the critical path in
+  `docs/implementation-plan.md`.
+- Initialized the repository and SvelteKit application (SvelteKit 3.2,
+  Svelte 5.57, TypeScript 6, Vite 8, PixiJS 8.23, Drizzle, Vitest, Playwright,
+  Wrangler, adapter-cloudflare 10).
+- Implemented domain contracts, deterministic World Engine (Veyrite resonance,
+  three organisms), observation/sampling services, experiment engine (E001,
+  E002, E003), knowledge state machine and the Resonance Scanner unlock.
+- Implemented the Svelte 5 game store, session save/resume and the dossier.
+- Implemented the UI: title screen, PixiJS Shallows expedition, inspector,
+  regional map, laboratory with charts, field journal, codex with knowledge
+  graph, mission archive, NOVA panel and long-context evaluation page.
+- Generated the Kestrel archive (48 cycles, 1,488 records) from the same world
+  model, including documented gain-fault and light-leak records.
+- Verified live SubQ connectivity (`subq-savant-1.4`, Responses API) and a full
+  NOVA investigation over the complete dossier.
+- Ran the reproducible evaluation: full context 391,004 input tokens with 100%
+  key-evidence recall; retrieval and reduced baselines 0%.
+- Implemented Drizzle/D1 persistence (17 entities), generated the migration and
+  verified save/load against local D1.
+- 41 unit/integration tests pass; the Playwright first-expedition E2E test
+  passes against the production build.
+- Remaining: deployment credentials, public repository, final visual QA,
+  Linear status updates.

@@ -1,0 +1,18 @@
+import { chromium } from '@playwright/test';
+const BASE = process.env.GENESIS_URL ?? 'http://localhost:5173';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await page.goto(BASE, { waitUntil: 'networkidle' });
+await page.waitForTimeout(600);
+await page.screenshot({ path: '/tmp/genesis-shots/m01-title.png' });
+await page.getByRole('button', { name: /New Expedition/i }).first().click();
+await page.waitForTimeout(2000);
+await page.screenshot({ path: '/tmp/genesis-shots/m02-expedition.png' });
+await page.locator('canvas').click({ position: { x: 195, y: 422 } });
+await page.waitForTimeout(600);
+await page.screenshot({ path: '/tmp/genesis-shots/m03-panel.png' });
+await page.goto(BASE + '/lab', { waitUntil: 'networkidle' });
+await page.waitForTimeout(500);
+await page.screenshot({ path: '/tmp/genesis-shots/m04-lab.png' });
+await browser.close();
+console.log('mobile shots done');

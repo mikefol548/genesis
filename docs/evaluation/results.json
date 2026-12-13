@@ -1,0 +1,262 @@
+{
+  "startedAt": "2026-12-13T06:13:13.935Z",
+  "baseUrl": "http://localhost:5173",
+  "question": "What drives Auralis luminescence, and which archive records must be discounted before answering? Propose the decisive experiment.",
+  "modes": {
+    "full": {
+      "ok": true,
+      "durationMs": 74909,
+      "context": {
+        "estimatedTokens": 317770,
+        "recordCount": 1493,
+        "archiveRecords": 1488,
+        "coverage": 1
+      },
+      "usage": {
+        "inputTokens": 391004,
+        "outputTokens": 5435,
+        "reasoningTokens": 4504,
+        "totalTokens": 396439,
+        "cachedTokens": 390912
+      },
+      "score": {
+        "keyEvidenceRecall": 1,
+        "keyEvidenceFound": [
+          "ARC-M07K2F",
+          "ARC-M11K4F",
+          "ARC-L02K1",
+          "ARC-S01K101"
+        ],
+        "keyEvidenceMissing": [],
+        "faultGainDetected": true,
+        "faultLightLeakDetected": true,
+        "unsupportedCitationCount": 1,
+        "claimsWithoutEvidence": 0,
+        "experimentMentionsCrossedDesign": true,
+        "experimentMentionsResonance": true
+      },
+      "investigation": {
+        "researchInsight": "The archive supports a mechano-sensitive mechanism for Auralis luminescence, but the origin of the 7.83 Hz drive is unresolved. The decisive test is a repaired-enclosure, non-saturating crossed stimulus assay with a frequency sweep, measuring luminescence and Veyrite piezo output in parallel.",
+        "claims": [
+          {
+            "text": "Auralis luminescence is primarily mechano-sensitive, driven by substrate vibration near 7.83 Hz, not by ambient light. Bench trials consistently show vibration-only responses around 1.4-1.8 lux while 500 lux white light alone changes luminance by only about 0.13-0.16 lux. In the controlled comparison RUN-E003-0005, vibration raised luminescence by 2.63 lux while light alone changed it by -0.05 lux.",
+            "kind": "inference",
+            "evidenceIds": [
+              "ARC-L02K1",
+              "ARC-L03K1",
+              "ARC-L05K1",
+              "ARC-M07K2F",
+              "ARC-M11K4F",
+              "RUN-E003-0005"
+            ]
+          },
+          {
+            "text": "Before answering, two archive windows must be discounted: the K2 seismometer gain fault in cycles 4-6 (documented in ARC-M07K2F) and the K4 bio-enclosure light leak in cycles 9-10 (documented in ARC-M11K4F). The affected records are not negative or photic evidence.",
+            "kind": "inference",
+            "evidenceIds": [
+              "ARC-M07K2F",
+              "ARC-M11K4F"
+            ]
+          },
+          {
+            "text": "The 7.83 Hz substrate line may arise from a deeper resonator coupled through the sealed fault margin and/or from piezoelectric Veyrite. Veyrite micro-specimens convert static load into 0.42-0.52 V across a 47 kΩ shunt, with roughly 3.4-4.2x anisotropy along the vein axis. Whether the line is geological or biological remains open.",
+            "kind": "hypothesis",
+            "evidenceIds": [
+              "ARC-L03K1",
+              "ARC-L06K1",
+              "ARC-S01K101"
+            ]
+          }
+        ],
+        "supportingEvidence": [
+          "RUN-E003-0005",
+          "ARC-L02K1",
+          "ARC-L03K1",
+          "ARC-M07K2F",
+          "ARC-M11K4F",
+          "ARC-S01K101"
+        ],
+        "contradictoryEvidence": [
+          "ARC-S04K201",
+          "ARC-S05K201",
+          "ARC-S06K201",
+          "ARC-B09K4",
+          "ARC-B10K4"
+        ],
+        "alternativeHypotheses": [
+          "Auralis luminescence is photic, driven by ambient light.",
+          "Auralis luminescence is driven by substrate vibration/resonance near 7.83 Hz.",
+          "The 7.83 Hz line is geological in origin.",
+          "The 7.83 Hz line is biological in origin."
+        ],
+        "confidence": 0.86,
+        "missingInformation": [
+          "No record directly identifies the physical source of the 7.83 Hz substrate line.",
+          "No repaired-enclosure crossed light/vibration assay at K4 is present in the dossier.",
+          "No record measures Auralis response to electrical stimulation of Veyrite independently of mechanical vibration."
+        ],
+        "suggestedExperiments": [
+          "E003 controlled stimulus comparison at K4 with the repaired enclosure: none, 7.83 Hz vibration at 0.5/1/2 mm, 500 lux white light, and both.",
+          "E002 Auralis response: frequency sweep from 7.0 to 8.5 Hz at fixed vibration amplitude to test resonance.",
+          "E001 Veyrite response: measure piezo voltage and strain during the same sweep to link substrate resonance to electrical output."
+        ],
+        "knowledgeEntities": [
+          "Auralis",
+          "Veyrite",
+          "Lithara",
+          "Koru"
+        ],
+        "evidenceVerified": false,
+        "unsupportedCitations": [
+          "DOS-00005"
+        ]
+      },
+      "responseId": "resp_01a26e08b7fb7445ad68cccb82308716"
+    },
+    "retrieval": {
+      "ok": true,
+      "durationMs": 77245,
+      "context": {
+        "estimatedTokens": 12125,
+        "recordCount": 45,
+        "archiveRecords": 40,
+        "coverage": 0.026881720430107527
+      },
+      "usage": {
+        "inputTokens": 16945,
+        "outputTokens": 5861,
+        "reasoningTokens": 5228,
+        "totalTokens": 22806,
+        "cachedTokens": 16896
+      },
+      "score": {
+        "keyEvidenceRecall": 0,
+        "keyEvidenceFound": [],
+        "keyEvidenceMissing": [
+          "ARC-M07K2F",
+          "ARC-M11K4F",
+          "ARC-L02K1",
+          "ARC-S01K101"
+        ],
+        "faultGainDetected": false,
+        "faultLightLeakDetected": true,
+        "unsupportedCitationCount": 4,
+        "claimsWithoutEvidence": 2,
+        "experimentMentionsCrossedDesign": true,
+        "experimentMentionsResonance": true
+      },
+      "investigation": {
+        "researchInsight": "What drives Auralis luminescence, and which archive records must be discounted before answering? Propose the decisive experiment.",
+        "claims": [
+          {
+            "text": "Auralis luminescence is best supported as mechano-sensitive: substrate vibration near 7.83 Hz drives it, while light alone does not.",
+            "kind": "inference",
+            "evidenceIds": []
+          },
+          {
+            "text": "ARC-B09K4 and ARC-B10K4 must be discounted before answering because both document a light leak or suspect enclosure gasket.",
+            "kind": "observation",
+            "evidenceIds": [
+              "ARC-B09K4",
+              "ARC-B10K4"
+            ]
+          },
+          {
+            "text": "The 7.87 Hz substrate observation and the 7.83 Hz laboratory stimulus are close but not identical, so the exact resonance peak remains unresolved.",
+            "kind": "inference",
+            "evidenceIds": []
+          }
+        ],
+        "supportingEvidence": [
+          "ARC-E01K1"
+        ],
+        "contradictoryEvidence": [
+          "ARC-B09K4",
+          "ARC-B10K4"
+        ],
+        "alternativeHypotheses": [
+          "Auralis luminescence is photic and the apparent vibration response is an artifact.",
+          "Auralis luminescence is endogenous and only modulated by vibration."
+        ],
+        "confidence": 0.78,
+        "missingInformation": [
+          "No cleaned Auralis luminance series from the Lumen Basin station after gasket repair is present in the dossier.",
+          "No frequency-response curve around 7.83-7.87 Hz is present.",
+          "No amplitude-response curve is present, and the E002 saturation measurement was 100%, so the response may have been clipped."
+        ],
+        "suggestedExperiments": [
+          "E003 controlled stimulus comparison, repeated in a repaired light-tight enclosure: randomized 2x2 factorial of sham vs 7.83 Hz vibration at 2 mm, crossed with dark vs 50% light, n>=12 per cell, blinded readout, accelerometer-verified stimulus.",
+          "E003 frequency sweep from 7.6 to 8.1 Hz at fixed low amplitude to locate the resonance peak without saturation.",
+          "E003 amplitude series at the best frequency to test whether the vibration effect is graded and whether the negative light interaction persists."
+        ],
+        "knowledgeEntities": [
+          "Auralis",
+          "Lumen Basin",
+          "E003 controlled stimulus comparison"
+        ],
+        "evidenceVerified": false,
+        "unsupportedCitations": [
+          "DOS-00005",
+          "DOS-00004",
+          "DOS-00001",
+          "DOS-00002"
+        ]
+      },
+      "responseId": "resp_01a26e09dc397a64bc87f1cfaf40f54f"
+    },
+    "reduced": {
+      "ok": true,
+      "durationMs": 98945,
+      "context": {
+        "estimatedTokens": 14192,
+        "recordCount": 67,
+        "archiveRecords": 62,
+        "coverage": 0.041666666666666664
+      },
+      "usage": {
+        "inputTokens": 17837,
+        "outputTokens": 6263,
+        "reasoningTokens": 6093,
+        "totalTokens": 24100,
+        "cachedTokens": 0
+      },
+      "score": {
+        "keyEvidenceRecall": 0,
+        "keyEvidenceFound": [],
+        "keyEvidenceMissing": [
+          "ARC-M07K2F",
+          "ARC-M11K4F",
+          "ARC-L02K1",
+          "ARC-S01K101"
+        ],
+        "faultGainDetected": true,
+        "faultLightLeakDetected": true,
+        "unsupportedCitationCount": 0,
+        "claimsWithoutEvidence": 1,
+        "experimentMentionsCrossedDesign": false,
+        "experimentMentionsResonance": false
+      },
+      "investigation": {
+        "researchInsight": "Auralis luminescence is primarily mechano-sensitive to the 7.83 Hz substrate line; photic input is weak. Before using the archive, discard the documented K2 seismometer gain-fault window (cycles 4-6) and K4 light-leak window (cycles 9-10).",
+        "claims": [
+          {
+            "text": "OBSERVED",
+            "kind": "observation",
+            "evidenceIds": []
+          }
+        ],
+        "supportingEvidence": [],
+        "contradictoryEvidence": [],
+        "alternativeHypotheses": [],
+        "confidence": 0,
+        "missingInformation": [],
+        "suggestedExperiments": [],
+        "knowledgeEntities": [],
+        "evidenceVerified": true,
+        "unsupportedCitations": []
+      },
+      "responseId": "resp_01a26e0b088d7689bf0e7c2079a00667"
+    }
+  },
+  "finishedAt": "2026-12-13T06:17:25.042Z"
+}
