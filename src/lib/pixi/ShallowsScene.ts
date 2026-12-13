@@ -708,8 +708,9 @@ export class ShallowsScene {
 		const left = this.inputEnabled && (this.keys.has('arrowleft') || this.keys.has('a'));
 		const right = this.inputEnabled && (this.keys.has('arrowright') || this.keys.has('d'));
 		const jump = this.inputEnabled && (this.keys.has(' ') || this.keys.has('arrowup') || this.keys.has('w'));
+		const running = this.keys.has('shift');
 		const accel = 1400;
-		const maxSpeed = 300;
+		const maxSpeed = running ? 460 : 300;
 		if (left) {
 			this.player.vx = Math.max(this.player.vx - accel * dt, -maxSpeed);
 			this.player.facing = -1;
