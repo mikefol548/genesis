@@ -15,6 +15,8 @@ export interface SavantRequest {
 	previousResponseId?: string;
 	effort?: 'low' | 'high' | 'max';
 	maxOutputTokens?: number;
+	/** Stream the response when supported (SSE). */
+	stream?: boolean;
 }
 
 export interface SavantUsage {
@@ -80,6 +82,62 @@ function extractOutputText(data: SavantApiResponse): string {
 
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 
+interface StreamEvent {
+	type?: string;
+	delta?: string;
+	response?: SavantApiResponse;
+}
+
+/** Consume a Responses API SSE stream, accumulating output text and usage. */
+async function consumeStream(res: Response, model: string): Promise<SavantResponse> {
+	if (!res.body) throw new SavantError('Streaming response had no body.', 'PROVIDER');
+	const reader = res.body.getReader();
+	const decoder = new TextDecoder();
+	let buffer = '';
+	let text = '';
+	let id = '';
+	let status = 'completed';
+	let usage: SavantApiResponse['usage'] = {};
+	while (true) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		buffer += decoder.decode(value, { stream: true });
+		const lines = buffer.split('\n');
+		buffer = lines.pop() ?? '';
+		for (const line of lines) {
+			if (!line.startsWith('data:')) continue;
+			const payload = line.slice(5).trim();
+			if (!payload || payload === '[DONE]') continue;
+			let event: StreamEvent;
+			try {
+				event = JSON.parse(payload) as StreamEvent;
+			} catch {
+				continue;
+			}
+			if (event.type === 'response.output_text.delta' && event.delta) text += event.delta;
+			if (event.response) {
+				id = event.response.id ?? id;
+				usage = event.response.usage ?? usage;
+				status = event.response.status ?? status;
+			}
+		}
+	}
+	const u = usage ?? {};
+	return {
+		id,
+		status,
+		outputText: text,
+		model,
+		usage: {
+			inputTokens: u.input_tokens ?? 0,
+			outputTokens: u.output_tokens ?? 0,
+			reasoningTokens: u.output_tokens_details?.reasoning_tokens ?? 0,
+			totalTokens: u.total_tokens ?? 0,
+			cachedTokens: u.input_tokens_details?.cached_tokens ?? 0
+		}
+	};
+}
+
 /**
  * Call SubQ Savant through the Responses API.
  * Retries transient failures; respects cancellation through AbortSignal.
@@ -98,6 +156,7 @@ export async function callSavant(request: SavantRequest, signal?: AbortSignal): 
 		max_output_tokens: request.maxOutputTokens ?? 8000
 	};
 	if (request.previousResponseId) body.previous_response_id = request.previousResponseId;
+	if (request.stream) body.stream = true;
 	if (request.jsonSchema) {
 		body.text = {
 			format: {
@@ -131,6 +190,9 @@ export async function callSavant(request: SavantRequest, signal?: AbortSignal): 
 				}
 				const code = res.status === 429 ? 'RATE_LIMIT' : 'PROVIDER';
 				throw new SavantError(`SubQ API error ${res.status}: ${text.slice(0, 300)}`, code, res.status);
+			}
+			if (request.stream) {
+				return await consumeStream(res, model);
 			}
 			const data = (await res.json()) as SavantApiResponse;
 			if (data.error) throw new SavantError(data.error.message ?? 'Provider error', 'PROVIDER');
