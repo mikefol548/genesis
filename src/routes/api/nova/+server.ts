@@ -74,7 +74,11 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		}
 		if (!response || !validated?.success) {
 			return json(
-				{ error: 'NOVA returned an invalid investigation after retry. The investigation was not recorded.', raw: response?.outputText.slice(0, 400) },
+				{
+					error: 'NOVA returned an invalid investigation after retry. The investigation was not recorded.',
+					issues: validated && !validated.success ? validated.error.issues.slice(0, 8) : [],
+					raw: response?.outputText.slice(0, 4000)
+				},
 				{ status: 502 }
 			);
 		}

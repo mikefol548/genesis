@@ -37,6 +37,32 @@
 		if (open && !context && game.session) prepare();
 	});
 
+	/** Proactive watch list computed locally from the expedition record. */
+	const watch = $derived.by(() => {
+		const items: { label: string; question: string }[] = [];
+		const s = game.session;
+		if (!s) return items;
+		for (const h of s.hypotheses.filter((h) => h.state === 'invalidated').slice(-2)) {
+			items.push({
+				label: `Hypothèse ${h.id} invalidée`,
+				question: `Pourquoi l’hypothèse « ${h.statement} » est-elle contredite, et quelle expérience la départagerait ?`
+			});
+		}
+		for (const [regionId, st] of Object.entries(s.v2?.worldRegions.states ?? {})) {
+			for (const e of st.events.filter((e) => e.kind === 'crash' || e.kind === 'extinction').slice(-1)) {
+				items.push({ label: `${regionId} · ${e.kind}`, question: `Explique le déclin observé et l’expérience qui permettrait de le vérifier : ${e.message}` });
+			}
+		}
+		if (!s.inventory.resonanceScanner) {
+			items.push({
+				label: 'La faille de résonance reste scellée',
+				question: 'Quelles preuves manquent pour comprendre la résonance du bassin et débloquer le scanner ?'
+			});
+		}
+		if (!s.novaInsights.length) items.push({ label: 'Aucune investigation enregistrée', question: PRESETS[0] });
+		return items.slice(0, 5);
+	});
+
 	async function run(): Promise<void> {
 		if (!game.session || loading) return;
 		loading = true;
@@ -108,6 +134,18 @@
 			{#if !game.session}
 				<p class="muted">No active expedition.</p>
 			{:else}
+				{#if watch.length}
+					<div class="watch">
+						<div class="label">VEILLE · SIGNAUX À INVESTIGUER</div>
+						{#each watch as item}
+							<button class="watch-item" onclick={() => { question = item.question; prepare(); }}>
+								<span class="watch-label">{item.label}</span>
+								<span class="watch-q">{item.question}</span>
+							</button>
+						{/each}
+					</div>
+				{/if}
+
 				<div class="block">
 					<div class="label">RESEARCH QUESTION</div>
 					<textarea rows="2" bind:value={question} placeholder="What are you trying to explain?"></textarea>
@@ -477,6 +515,62 @@
 		color: rgba(213, 201, 169, 0.4);
 		border-top: 1px solid var(--line);
 		padding-top: 10px;
+	}
+	.watch {
+		display: grid;
+		gap: 5px;
+		border-left: 2px solid var(--mineral);
+		padding-left: 12px;
+	}
+	.watch-item {
+		display: grid;
+		gap: 2px;
+		text-align: left;
+		text-transform: none;
+		letter-spacing: normal;
+		font-family: var(--font-body);
+		padding: 7px 9px;
+		border-color: var(--line);
+	}
+	.watch-label {
+		font-family: var(--font-mono);
+		font-size: 8px;
+		letter-spacing: 0.12em;
+		color: var(--amber);
+		text-transform: uppercase;
+	}
+	.watch-q {
+		font-size: 11.5px;
+		color: rgba(213, 201, 169, 0.65);
+		line-height: 1.45;
+	}
+	.proposal {
+		border: 1px solid rgba(214, 139, 83, 0.4);
+		padding: 12px;
+		display: grid;
+		gap: 7px;
+	}
+	.prop-title {
+		font-family: var(--font-display);
+		font-size: 20px;
+		margin: 0;
+		color: var(--parchment);
+	}
+	.prop-rat {
+		margin: 0;
+		font-size: 11.5px;
+		color: rgba(213, 201, 169, 0.6);
+		line-height: 1.5;
+	}
+	.prop-steps {
+		display: grid;
+		gap: 3px;
+		font-size: 9px;
+		color: rgba(119, 169, 154, 0.75);
+	}
+	.prop-btn {
+		justify-self: start;
+		font-size: 9px;
 	}
 	.followup {
 		display: flex;

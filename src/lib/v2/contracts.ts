@@ -307,6 +307,35 @@ export interface Invention {
 }
 
 /* ------------------------------------------------------------------ */
+/* Autonomous stations                                                */
+/* ------------------------------------------------------------------ */
+
+export interface StationMeasurement {
+	key: string;
+	value: number;
+	unit: string;
+	uncertainty: number;
+}
+
+export interface StationReading {
+	tick: number;
+	recordedAt: number;
+	measurements: StationMeasurement[];
+	note: string;
+}
+
+export interface AutonomousStation {
+	id: string;
+	regionId: string;
+	poiId: string;
+	poiName: string;
+	deployedAtTick: number;
+	deployedAt: number;
+	lastTick: number;
+	readings: StationReading[];
+}
+
+/* ------------------------------------------------------------------ */
 /* Savant generation                                                   */
 /* ------------------------------------------------------------------ */
 

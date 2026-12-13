@@ -61,6 +61,17 @@ describe('V2 dynamic ecology', () => {
 		expect(event?.speciesId).toBe(children[0].id);
 	});
 
+	it('supports aggregated distant simulation with final snapshots only', () => {
+		const state = createRegionState(region.id, [species('SPC-A'), species('SPC-B')]);
+		const detailed = stepRegion(state, ctx, 8, { recordHistory: true });
+		const aggregated = stepRegion(state, ctx, 8, { recordHistory: false });
+		expect(detailed.history.length).toBe(16);
+		expect(aggregated.history.length).toBe(2);
+		expect(aggregated.history[0].tick).toBe(8);
+		// Populations agree: aggregation changes recording, not the simulation.
+		expect(aggregated.species.map((s) => s.population)).toEqual(detailed.species.map((s) => s.population));
+	});
+
 	it('keeps each region independent when stepped separately', () => {
 		const a = stepRegion(createRegionState('REG-A', [species('SPC-A')]), ctx, 6);
 		const b = stepRegion(createRegionState('REG-B', [species('SPC-B')]), ctx, 6);

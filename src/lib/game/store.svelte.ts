@@ -4,7 +4,7 @@
  * Single source of truth for the UI. All mutations go through the session
  * actions, which are deterministic and append to the scientific dossier.
  */
-import type { GameSession, Instrument, PointOfInterest } from '$lib/domain/types';
+import type { GameSession, Instrument, PointOfInterest, NovaBlueprintProposal, NovaProtocolProposal } from '$lib/domain/types';
 import {
 	actionCollect,
 	actionCreateHypothesis,
@@ -23,7 +23,7 @@ import {
 import { GENESIS_SEED, SHALLOWS_POIS } from '$lib/sim/world';
 import { generateArchive, type ArchiveRecord } from '$lib/dossier/archive';
 	import { ensureV2, type GameSessionV2 } from '$lib/v2/session';
-	import { actionAdvanceEcology, actionCommitSpecies, actionDiscoverRegion, actionIntegrateInvention, actionRunProtocol, actionTravel } from '$lib/v2/actions';
+	import { actionAdvanceEcology, actionCommitSpecies, actionDeployStation, actionDiscoverRegion, actionIntegrateInvention, actionRunProtocol, actionTravel } from '$lib/v2/actions';
 	import type { Invention, Protocol, Species } from '$lib/v2/contracts';
 	import type { SpeciesProposal } from '$lib/ai/generator';
 	import { audio } from '$lib/audio/engine';
@@ -37,6 +37,14 @@ class GameStore {
 	/** Currently selected POI in the exploration scene. */
 	selectedPoi = $state<string | null>(null);
 	pois = $state<PointOfInterest[]>(SHALLOWS_POIS);
+	/** Cross-panel requests: NOVA can hand an editable proposal to the datapad. */
+	panelRequest = $state<{ tab: 'lab' | 'workshop'; at: number } | null>(null);
+	pendingProtocol = $state<NovaProtocolProposal | null>(null);
+	pendingBlueprint = $state<NovaBlueprintProposal | null>(null);
+
+	requestPanel(tab: 'lab' | 'workshop'): void {
+		this.panelRequest = { tab, at: Date.now() };
+	}
 	novaOpen = $state(false);
 	novaBusy = $state(false);
 
@@ -153,6 +161,15 @@ class GameStore {
 	advanceEcology(days: number): void {
 		if (!this.session) return;
 		const result = actionAdvanceEcology(this.session, days, Date.now());
+		this.session = result.session;
+		saveSession(result.session);
+		this.notify(result.message, result.ok ? 'success' : 'error');
+	}
+
+	deployStation(poiId: string): void {
+		if (!this.session) return;
+		const poi = this.pois.find((p) => p.id === poiId);
+		const result = actionDeployStation(this.session, poiId, poi?.name ?? poiId, Date.now());
 		this.session = result.session;
 		saveSession(result.session);
 		this.notify(result.message, result.ok ? 'success' : 'error');

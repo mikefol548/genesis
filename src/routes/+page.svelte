@@ -4,13 +4,20 @@
 	import ShallowsHero from '$lib/components/ShallowsHero.svelte';
 	import { game } from '$lib/game/store.svelte';
 	import { loadSession } from '$lib/game/session';
+	import { i18n } from '$lib/i18n/locale.svelte';
+	import type { Locale } from '$lib/i18n/messages';
 
 	let hasSave = $state(false);
 
 	onMount(() => {
+		i18n.init();
 		game.init();
 		hasSave = loadSession() !== null;
 	});
+
+	function setLocale(locale: Locale): void {
+		i18n.set(locale);
+	}
 
 	function start(): void {
 		game.newExpedition();
@@ -32,48 +39,49 @@
 
 	<header class="top">
 		<div class="mark mono">GENESIS<span class="dot">·</span>EXO</div>
-		<div class="coords mono">VEYRA · 0.91 g · 1.06 bar · 29 h day</div>
+		<div class="coords mono">VEYRA · 0.91 g · 1.06 bar · 29 h</div>
 	</header>
 
 	<main class="content">
-		<div class="eyebrow mono">EXOPLANETARY RESEARCH INITIATIVE</div>
+		<div class="eyebrow mono">{i18n.t('app.eyebrow')}</div>
 		<h1>Genesis</h1>
-		<div class="subtitle">Discover the Unknown</div>
+		<div class="subtitle">{i18n.t('app.subtitle')}</div>
 
 		<nav class="menu-nav">
 			<button class="entry" onclick={start}>
 				<span class="idx mono">01</span>
-				<span class="entry-label">New Expedition</span>
-				<span class="entry-meta mono">THE RESONANT BASIN</span>
+				<span class="entry-label">{i18n.t('app.newExpedition')}</span>
+				<span class="entry-meta mono">{i18n.t('app.basin')}</span>
 			</button>
 			{#if hasSave}
 				<button class="entry" onclick={resume}>
 					<span class="idx mono">02</span>
-					<span class="entry-label">Continue Expedition</span>
-					<span class="entry-meta mono">RESTORE SESSION</span>
+					<span class="entry-label">{i18n.t('app.continueExpedition')}</span>
+					<span class="entry-meta mono">{i18n.t('app.resumeMeta')}</span>
 				</button>
 			{/if}
 			<a class="entry" href="/archive">
 				<span class="idx mono">{hasSave ? '03' : '02'}</span>
-				<span class="entry-label">Mission Archive</span>
-				<span class="entry-meta mono">KESTREL SURVEY RECORDS</span>
+				<span class="entry-label">{i18n.t('app.archive')}</span>
+				<span class="entry-meta mono">{i18n.t('app.archiveMeta')}</span>
 			</a>
 			<a class="entry" href="/evaluation">
 				<span class="idx mono">{hasSave ? '04' : '03'}</span>
-				<span class="entry-label">Long-context Evaluation</span>
-				<span class="entry-meta mono">FULL VS RETRIEVAL</span>
+				<span class="entry-label">{i18n.t('app.evaluation')}</span>
+				<span class="entry-meta mono">{i18n.t('app.evalMeta')}</span>
 			</a>
 		</nav>
 
-		<p class="blurb">
-			A research expedition on an unknown world. Observe, measure, hypothesize, experiment.
-			The planet keeps its rules whether or not you understand them.
-		</p>
+		<p class="blurb">{i18n.t('app.blurb')}</p>
 	</main>
 
 	<footer class="bottom">
-		<span class="mono">SUBQ SAVANT 1.4 · NOVA RESEARCH ASSISTANT</span>
-		<span class="mono">SIM 1.0.0 · SEED 1337</span>
+		<span class="mono">{i18n.t('app.savantLabel')}</span>
+		<span class="langs">
+			<button class:active={i18n.current === 'fr'} onclick={() => setLocale('fr')}>FR</button>
+			<button class:active={i18n.current === 'en'} onclick={() => setLocale('en')}>EN</button>
+		</span>
+		<span class="mono">{i18n.t('app.simLabel')}</span>
 	</footer>
 </div>
 
@@ -205,6 +213,21 @@
 	}
 	.bottom {
 		font-size: 9px;
+		align-items: center;
+	}
+	.langs {
+		display: flex;
+		gap: 4px;
+	}
+	.langs button {
+		font-size: 9px;
+		padding: 3px 7px;
+		border-color: transparent;
+		color: rgba(213, 201, 169, 0.45);
+	}
+	.langs button.active {
+		color: var(--amber);
+		border-color: rgba(214, 139, 83, 0.5);
 	}
 	@media (max-width: 720px) {
 		.top,

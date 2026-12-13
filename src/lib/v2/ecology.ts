@@ -128,10 +128,20 @@ function climateStress(species: Species, ctx: EcologyContext): number {
 	return clamp(1 - delta * 0.02 * (1 - species.traits.resilience), 0.3, 1);
 }
 
+export interface StepOptions {
+	/**
+	 * Detailed mode records every daily snapshot (the region the player is in).
+	 * Aggregated mode records only the final snapshot per species (distant
+	 * regions simulated while the player is away).
+	 */
+	recordHistory?: boolean;
+}
+
 /**
  * Advance a region by `days` simulated days (one step per day).
  */
-export function stepRegion(state: RegionState, ctx: EcologyContext, days = 1): RegionState {
+export function stepRegion(state: RegionState, ctx: EcologyContext, days = 1, options: StepOptions = {}): RegionState {
+	const recordHistory = options.recordHistory ?? true;
 	let species = state.species.map((s) => ({ ...s, relationships: s.relationships.map((r) => ({ ...r })) }));
 	const history: PopulationSnapshot[] = [...state.history];
 	const events: EcologicalEvent[] = [...state.events];
@@ -170,7 +180,9 @@ export function stepRegion(state: RegionState, ctx: EcologyContext, days = 1): R
 			return { ...s, population: round(next, 2) };
 		});
 
-		for (const s of species) history.push({ tick, regionId: state.regionId, speciesId: s.id, population: s.population });
+		if (recordHistory) {
+			for (const s of species) history.push({ tick, regionId: state.regionId, speciesId: s.id, population: s.population });
+		}
 
 		// Evolution: deterministic, only for viable populations with an open niche.
 		if (tick % EVOLUTION_INTERVAL_DAYS === 0) {
@@ -213,6 +225,9 @@ export function stepRegion(state: RegionState, ctx: EcologyContext, days = 1): R
 		}
 	}
 
+	if (!recordHistory) {
+		for (const s of species) history.push({ tick, regionId: state.regionId, speciesId: s.id, population: s.population });
+	}
 	return { ...state, tick, species, history, events };
 }
 

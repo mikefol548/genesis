@@ -60,6 +60,18 @@
 		tested = null;
 	}
 
+	$effect(() => {
+		const proposal = game.pendingBlueprint;
+		if (!proposal) return;
+		name = proposal.name;
+		components = proposal.components.filter((id) => getComponent(id));
+		connections = proposal.connections
+			.filter((c) => components.includes(c.from) && components.includes(c.to))
+			.map((c) => ({ ...c, port: c.port as ComponentPort }));
+		tested = null;
+		game.pendingBlueprint = null;
+	});
+
 	function test(): void {
 		if (!session) return;
 		tested = testInvention(blueprint, session.meta.seed);

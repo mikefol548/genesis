@@ -16,6 +16,33 @@ export const novaClaimSchema = z.object({
 	evidenceIds: z.array(z.string()).max(8).default([])
 });
 
+const novaProtocolSchema = z.object({
+	title: z.string().min(3).max(120),
+	rationale: z.string().min(10).max(500),
+	steps: z
+		.array(
+			z.object({
+				stimulus: z.enum(['vibration', 'light', 'heat', 'chemical']),
+				frequencyHz: z.number().min(0).max(100).optional(),
+				amplitudeMm: z.number().min(0).max(20).optional(),
+				lightLux: z.number().min(0).max(8000).optional(),
+				temperatureDeltaC: z.number().min(0).max(40).optional(),
+				chemicalGradient: z.number().min(0).max(50).optional(),
+				durationS: z.number().min(1).max(600),
+				measure: z.array(z.string()).max(6).default([])
+			})
+		)
+		.min(1)
+		.max(6)
+});
+
+const novaBlueprintSchema = z.object({
+	name: z.string().min(3).max(80),
+	rationale: z.string().min(10).max(500),
+	components: z.array(z.string()).min(2).max(10),
+	connections: z.array(z.object({ from: z.string(), to: z.string(), port: z.string() })).max(14)
+});
+
 export const novaInvestigationSchema = z.object({
 	researchInsight: z.string().min(1).max(1200),
 	claims: z.array(novaClaimSchema).min(1).max(8),
@@ -25,7 +52,9 @@ export const novaInvestigationSchema = z.object({
 	confidence: z.number().min(0).max(1),
 	missingInformation: z.array(z.string()).max(6).default([]),
 	suggestedExperiments: z.array(z.string()).max(5).default([]),
-	knowledgeEntities: z.array(z.string()).max(10).default([])
+	knowledgeEntities: z.array(z.string()).max(10).default([]),
+	suggestedProtocol: novaProtocolSchema.nullable().optional().default(null),
+	suggestedBlueprint: novaBlueprintSchema.nullable().optional().default(null)
 });
 
 export type NovaInvestigationRaw = z.infer<typeof novaInvestigationSchema>;
@@ -66,7 +95,51 @@ export const NOVA_JSON_SCHEMA = {
 		confidence: { type: 'number' },
 		missingInformation: { type: 'array', items: { type: 'string' } },
 		suggestedExperiments: { type: 'array', items: { type: 'string' } },
-		knowledgeEntities: { type: 'array', items: { type: 'string' } }
+		knowledgeEntities: { type: 'array', items: { type: 'string' } },
+		suggestedProtocol: {
+			type: ['object', 'null'],
+			required: ['title', 'rationale', 'steps'],
+			properties: {
+				title: { type: 'string' },
+				rationale: { type: 'string' },
+				steps: {
+					type: 'array',
+					items: {
+						type: 'object',
+						additionalProperties: false,
+						required: ['stimulus', 'durationS', 'measure'],
+						properties: {
+							stimulus: { type: 'string', enum: ['vibration', 'light', 'heat', 'chemical'] },
+							frequencyHz: { type: 'number' },
+							amplitudeMm: { type: 'number' },
+							lightLux: { type: 'number' },
+							temperatureDeltaC: { type: 'number' },
+							chemicalGradient: { type: 'number' },
+							durationS: { type: 'number' },
+							measure: { type: 'array', items: { type: 'string' } }
+						}
+					}
+				}
+			}
+		},
+		suggestedBlueprint: {
+			type: ['object', 'null'],
+			required: ['name', 'rationale', 'components', 'connections'],
+			properties: {
+				name: { type: 'string' },
+				rationale: { type: 'string' },
+				components: { type: 'array', items: { type: 'string' } },
+				connections: {
+					type: 'array',
+					items: {
+						type: 'object',
+						additionalProperties: false,
+						required: ['from', 'to', 'port'],
+						properties: { from: { type: 'string' }, to: { type: 'string' }, port: { type: 'string' } }
+					}
+				}
+			}
+		}
 	}
 } as const;
 
@@ -80,6 +153,7 @@ Rules:
 - Prefer the whole available dossier: distant records can matter.
 - If evidence is missing, say so. Do not claim a discovery is validated; validation is done by the game's deterministic knowledge engine.
 - Suggest concrete, runnable experiments available in the lab (E001 Veyrite response, E002 Auralis response, E003 controlled stimulus comparison).
+- You may propose an editable protocol (suggestedProtocol) and/or an equipment blueprint (suggestedBlueprint). The player decides; nothing is executed or integrated automatically. Blueprint components must come from: power-cell, sensor-lens, piezo-array, amplifier, resonance-filter, bio-analyzer, sample-port, stabilizer, deep-probe. Protocol step measure values must be chosen only from: voltageV, currentMicroA, resonanceIntensity, luminescenceLux, heatingC, photicLux, heatFluxC, concentration, populationDelta.
 - Return only the structured JSON object requested. Keep claims concise and evidence-linked.`;
 
 export function buildNovaInput(context: AssembledContext, playerQuestion: string, hypothesis?: { statement: string; state: string }): string {
@@ -143,6 +217,8 @@ export function finalizeInvestigation(raw: NovaInvestigationRaw, context: Assemb
 		missingInformation: raw.missingInformation,
 		suggestedExperiments: raw.suggestedExperiments,
 		knowledgeEntities: raw.knowledgeEntities,
+		suggestedProtocol: raw.suggestedProtocol ?? null,
+		suggestedBlueprint: raw.suggestedBlueprint ?? null,
 		evidenceVerified: unsupported.length === 0,
 		unsupportedCitations: unsupported
 	};

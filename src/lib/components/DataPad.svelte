@@ -326,6 +326,21 @@
 						</article>
 					{/each}
 					<a class="full-link mono" href="/encyclopedia">{i18n.t('nav.codex')} ↗</a>
+					{#if session.v2?.stations.length}
+						<div class="stations">
+							<div class="label">STATIONS AUTONOMES · {session.v2.stations.length}</div>
+							{#each session.v2.stations as st (st.id)}
+								<div class="station">
+									<span class="mono st-id">{st.id} · {st.poiName}</span>
+									<span class="mono st-meta">{st.readings.length} relevés · dernier cycle {st.lastTick}</span>
+									{#if st.readings.length}
+										{@const last = st.readings[st.readings.length - 1]}
+										<span class="mono st-last">{last.measurements.map((m) => `${m.key} ${m.value}${m.unit}`).join(' · ')}</span>
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{/if}
 				</div>
 			{:else if tab === 'archive'}
 				<div class="archive">
@@ -752,6 +767,33 @@
 		text-align: center;
 	}
 	/* codex */
+	.stations {
+		grid-column: 1 / -1;
+		display: grid;
+		gap: 5px;
+		border-top: 1px solid var(--line);
+		padding-top: 12px;
+	}
+	.station {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		align-items: baseline;
+		border: 1px solid var(--line);
+		padding: 7px 10px;
+	}
+	.st-id {
+		font-size: 9px;
+		color: var(--amber);
+	}
+	.st-meta,
+	.st-last {
+		font-size: 8.5px;
+		color: rgba(213, 201, 169, 0.45);
+	}
+	.st-last {
+		color: rgba(119, 169, 154, 0.6);
+	}
 	.codex {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));

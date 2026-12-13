@@ -230,7 +230,8 @@ export type DossierEventKind =
 	| 'ecology'
 	| 'generation'
 	| 'invention'
-	| 'protocol';
+	| 'protocol'
+	| 'station';
 
 export interface DossierEvent {
 	id: string;
@@ -287,6 +288,28 @@ export interface NovaClaim {
 	evidenceIds: string[];
 }
 
+export interface NovaProtocolProposal {
+	title: string;
+	rationale: string;
+	steps: {
+		stimulus: 'vibration' | 'light' | 'heat' | 'chemical';
+		frequencyHz?: number;
+		amplitudeMm?: number;
+		lightLux?: number;
+		temperatureDeltaC?: number;
+		chemicalGradient?: number;
+		durationS: number;
+		measure: string[];
+	}[];
+}
+
+export interface NovaBlueprintProposal {
+	name: string;
+	rationale: string;
+	components: string[];
+	connections: { from: string; to: string; port: string }[];
+}
+
 export interface NovaInvestigation {
 	researchInsight: string;
 	claims: NovaClaim[];
@@ -297,6 +320,10 @@ export interface NovaInvestigation {
 	missingInformation: string[];
 	suggestedExperiments: string[];
 	knowledgeEntities: string[];
+	/** Editable protocol proposal; never executed automatically. */
+	suggestedProtocol?: NovaProtocolProposal | null;
+	/** Editable blueprint proposal; never integrated automatically. */
+	suggestedBlueprint?: NovaBlueprintProposal | null;
 	/** True when every cited id resolved against the dossier. */
 	evidenceVerified: boolean;
 	unsupportedCitations: string[];

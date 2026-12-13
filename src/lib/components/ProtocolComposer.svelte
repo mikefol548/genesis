@@ -83,6 +83,34 @@
 		steps = [...steps];
 	}
 
+	const VALID_MEASURES = new Set([
+		'voltageV', 'currentMicroA', 'resonanceIntensity', 'luminescenceLux', 'heatingC',
+		'photicLux', 'heatFluxC', 'concentration', 'populationDelta'
+	]);
+	const defaultMeasures = (stimulus: string) =>
+		stimulus === 'light' ? ['photicLux', 'luminescenceLux'] : stimulus === 'vibration' ? ['voltageV', 'luminescenceLux'] : stimulus === 'heat' ? ['heatFluxC'] : ['concentration'];
+
+	$effect(() => {
+		const proposal = game.pendingProtocol;
+		if (!proposal) return;
+		steps = proposal.steps.map((step, i) => {
+			const valid = step.measure.filter((m) => VALID_MEASURES.has(m));
+			return {
+				id: `S${i + 1}`,
+				stimulus: step.stimulus,
+				frequencyHz: step.frequencyHz,
+				amplitudeMm: step.amplitudeMm,
+				lightLux: step.lightLux,
+				temperatureDeltaC: step.temperatureDeltaC,
+				chemicalGradient: step.chemicalGradient,
+				durationS: step.durationS,
+				measure: valid.length ? valid : defaultMeasures(step.stimulus)
+			};
+		});
+		stepCounter = proposal.steps.length;
+		game.pendingProtocol = null;
+	});
+
 	function run(): void {
 		if (!session || !subjectId) {
 			game.notify('Sélectionnez un sujet biologique avant de lancer le protocole.', 'error');

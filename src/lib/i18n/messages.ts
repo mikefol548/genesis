@@ -8,6 +8,10 @@ export type Locale = 'fr' | 'en';
 export const messages: Record<Locale, Record<string, string>> = {
 	fr: {
 		'app.subtitle': "Découvrir l'inconnu",
+		'app.basin': 'LE BASSIN RÉSONANT',
+		'app.archiveMeta': 'RELEVÉS DU SURVEY KESTREL',
+		'app.evalMeta': 'COMPLET VS RÉCUPÉRATION',
+		'app.resumeMeta': 'RESTAURER LA SESSION',
 		'app.eyebrow': 'INITIATIVE DE RECHERCHE EXOPLANÉTAIRE',
 		'app.newExpedition': 'Nouvelle expédition',
 		'app.continueExpedition': 'Reprendre l’expédition',
@@ -147,6 +151,10 @@ export const messages: Record<Locale, Record<string, string>> = {
 	},
 	en: {
 		'app.subtitle': 'Discover the Unknown',
+		'app.basin': 'THE RESONANT BASIN',
+		'app.archiveMeta': 'KESTREL SURVEY RECORDS',
+		'app.evalMeta': 'FULL VS RETRIEVAL',
+		'app.resumeMeta': 'RESTORE SESSION',
 		'app.eyebrow': 'EXOPLANETARY RESEARCH INITIATIVE',
 		'app.newExpedition': 'New Expedition',
 		'app.continueExpedition': 'Continue Expedition',

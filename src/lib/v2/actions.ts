@@ -9,7 +9,7 @@ import { currentRegion, currentRegionState, discoverRegion, travelTo } from './r
 import { stepRegion, type EcologyContext } from './ecology';
 import { executeProtocol } from './protocol';
 import { integrateInvention } from './invention';
-import type { GenerationProposal, Invention, Protocol } from './contracts';
+import type { AutonomousStation, GenerationProposal, Invention, Protocol, StationReading } from './contracts';
 import type { SpeciesProposal } from '$lib/ai/generator';
 
 export interface V2Result {
@@ -33,7 +33,22 @@ export function actionAdvanceEcology(session: GameSessionV2, days: number, at: n
 	const s = ensureV2(session);
 	const region = currentRegion(s.v2!.worldRegions);
 	const state = currentRegionState(s.v2!.worldRegions);
-	const next = stepRegion(state, ecologyContext(s), Math.max(1, Math.min(60, days)));
+	const boundedDays = Math.max(1, Math.min(60, days));
+	const next = stepRegion(state, ecologyContext(s), boundedDays);
+
+	// Distant regions keep evolving while the player is away: aggregated step,
+	// final snapshots only, history preserved.
+	const distantStates: Record<string, typeof next> = {};
+	for (const other of s.v2!.worldRegions.regions) {
+		if (other.id === region.id) continue;
+		const otherState = s.v2!.worldRegions.states[other.id];
+		distantStates[other.id] = stepRegion(
+			otherState,
+			{ ...ecologyContext(s), region: other },
+			boundedDays,
+			{ recordHistory: false }
+		);
+	}
 	const seq = s.sequence + 1;
 	const visible = next.species.filter((x) => x.discovered);
 	const event = dossierEvent(
@@ -52,11 +67,86 @@ export function actionAdvanceEcology(session: GameSessionV2, days: number, at: n
 		'ecology-engine',
 		s.meta.seed
 	);
-	const worldRegions = { ...s.v2!.worldRegions, states: { ...s.v2!.worldRegions.states, [region.id]: next } };
+	const worldRegions = {
+		...s.v2!.worldRegions,
+		states: { ...s.v2!.worldRegions.states, ...distantStates, [region.id]: next }
+	};
+
+	// Durable probes record a reading at every ecological cycle.
+	const stations = s.v2!.stations.map((station) => {
+		const stRegion = worldRegions.regions.find((r) => r.id === station.regionId);
+		const stState = worldRegions.states[station.regionId];
+		if (!stRegion || !stState) return station;
+		const visible = stState.species.filter((x) => x.discovered);
+		const biomass = visible.reduce((acc, x) => acc + x.population, 0);
+		const tide = (s.world.environment.tidePhase + next.tick * 0.013) % 1;
+		const reading: StationReading = {
+			tick: stState.tick,
+			recordedAt: at,
+			measurements: [
+				{ key: 'temperatureC', value: Math.round(stRegion.climate.temperatureC * 10) / 10, unit: '°C', uncertainty: 0.2 },
+				{ key: 'pressureBar', value: Math.round(stRegion.climate.pressureBar * 1000) / 1000, unit: 'bar', uncertainty: 0.005 },
+				{ key: 'substrateHz', value: Math.round(((s.world.veyrite[0]?.naturalFrequencyHz ?? 7.83) + Math.sin(tide * Math.PI * 2) * 0.02) * 100) / 100, unit: 'Hz', uncertainty: 0.03 },
+				{ key: 'biomass', value: Math.round(biomass), unit: 'ind.', uncertainty: Math.max(1, Math.round(biomass * 0.03)) }
+			],
+			note: `Cycle ${stState.tick} · ${visible.length} espèces suivies · marée ${(tide * 100).toFixed(0)}%`
+		};
+		const readings = [...station.readings, reading].slice(-240);
+		return { ...station, lastTick: stState.tick, readings };
+	});
 	return {
-		session: touched({ ...s, v2: { ...s.v2!, worldRegions } }, seq, at, [event]),
+		session: touched({ ...s, v2: { ...s.v2!, worldRegions, stations } }, seq, at, [event]),
 		ok: true,
 		message: `${days} jours simulés dans ${region.name}.`
+	};
+}
+
+/** Deploy a durable autonomous station at a field site. */
+export function actionDeployStation(session: GameSessionV2, poiId: string, poiName: string, at: number): V2Result {
+	const s = ensureV2(session);
+	if (s.inventory.energy < 15) return { session: s, ok: false, message: 'Énergie insuffisante pour déployer une station (15 E requis).' };
+	const region = currentRegion(s.v2!.worldRegions);
+	if (s.v2!.stations.some((st) => st.poiId === poiId)) {
+		return { session: s, ok: false, message: 'Une station autonome est déjà déployée sur ce site.' };
+	}
+	const poi = currentRegionState(s.v2!.worldRegions);
+	void poi;
+	const index = s.v2!.stations.length + 1;
+	const station: AutonomousStation = {
+		id: `STA-${String(index).padStart(4, '0')}`,
+		regionId: region.id,
+		poiId,
+		poiName,
+		deployedAtTick: s.v2!.worldRegions.states[region.id].tick,
+		deployedAt: at,
+		lastTick: s.v2!.worldRegions.states[region.id].tick,
+		readings: []
+	};
+	const seq = s.sequence + 1;
+	const event = dossierEvent(
+		'station',
+		seq,
+		at,
+		station.id,
+		`Station autonome déployée · ${poiName}`,
+		'La sonde enregistre des mesures à chaque cycle écologique. Ses relevés sont consultables dans le codex.',
+		{ stationId: station.id, regionId: region.id, poiId, poiName },
+		'field-station',
+		s.meta.seed
+	);
+	return {
+		session: touched(
+			{
+				...s,
+				inventory: { ...s.inventory, energy: Math.max(0, s.inventory.energy - 15) },
+				v2: { ...s.v2!, stations: [...s.v2!.stations, station] }
+			},
+			seq,
+			at,
+			[event]
+		),
+		ok: true,
+		message: `Station ${station.id} déployée.`
 	};
 }
 

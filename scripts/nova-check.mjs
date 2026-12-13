@@ -7,8 +7,10 @@ page.on('console', (m) => m.type() === 'error' && console.log('CONSOLE:', m.text
 page.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
 
 await page.goto(BASE, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: /New Expedition/i }).first().click();
+await page.getByRole('button', { name: /Nouvelle expédition|New Expedition/i }).first().click();
 await page.waitForTimeout(1800);
+const gotIt = page.getByRole('button', { name: /Compris|Got it/ });
+if (await gotIt.count()) await gotIt.first().click();
 
 await page.getByRole('button', { name: /^NOVA$/ }).click();
 await page.waitForTimeout(500);
@@ -28,5 +30,7 @@ if (await page.locator('.error').count()) {
 	console.log('VERIFIED:', await page.locator('.verified, .warn').textContent());
 	console.log('USAGE:', await page.locator('.usage').textContent());
 	console.log('CLAIMS:', await page.locator('.claim').count());
+	console.log('PROTOCOL PROPOSAL:', await page.locator('.proposal .prop-title').first().textContent().catch(() => 'none'));
+	console.log('PROPOSAL COUNT:', await page.locator('.proposal').count());
 }
 await browser.close();

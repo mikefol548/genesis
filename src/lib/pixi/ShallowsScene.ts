@@ -12,7 +12,7 @@ import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { DiscoveryState, PoiKind, PointOfInterest } from '$lib/domain/types';
 import { noise01 } from '$lib/sim/rng';
 import { GENESIS_SEED } from '$lib/sim/world';
-import type { RegionDefinition } from '$lib/v2/contracts';
+import type { RegionDefinition, SpeciesMorphology } from '$lib/v2/contracts';
 
 const H = 900;
 const WORLD_WIDTH = 4600;
@@ -112,6 +112,7 @@ export class ShallowsScene {
 	private region: RegionDefinition | undefined;
 	private terrain = { amplitude: 46, frequency: 0.0013, base: TERRAIN_BASE };
 	private accent = COLORS.mineral;
+	private speciesMorphology: Record<string, SpeciesMorphology> = {};
 
 	private constructor(
 		app: Application,
@@ -489,7 +490,10 @@ export class ShallowsScene {
 		container.addChild(glow);
 
 		const art = new Graphics();
-		this.drawPoiArt(art, poi.kind);
+		const speciesId = poi.id.startsWith('POI-SPECIES-') ? poi.id.slice('POI-SPECIES-'.length) : null;
+		const morphology = speciesId ? this.speciesMorphology[speciesId] : undefined;
+		if (morphology) this.drawSpeciesMorphology(art, morphology);
+		else this.drawPoiArt(art, poi.kind);
 		art.scale.set(1.65);
 		container.addChild(art);
 
@@ -530,6 +534,74 @@ export class ShallowsScene {
 		}
 		if (poi.kind === 'KORU') {
 			this.koruViews.push({ view, direction: 1, originX: poi.position.x });
+		}
+	}
+
+	/**
+	 * Parametric organism rendering: morphology → silhouette, without a
+	 * dedicated asset per species. Colour and glow come from the species genes.
+	 */
+	private drawSpeciesMorphology(g: Graphics, morph: SpeciesMorphology): void {
+		const base = hslToHex(morph.hue, 0.32, 0.42);
+		const light = hslToHex(morph.hue, 0.4, 0.62);
+		const glow = hslToHex((morph.hue + 0.06) % 1, 0.55, 0.7);
+		const scale = 0.7 + Math.min(1, morph.sizeCm / 160) * 0.6;
+		const segments = Math.max(1, Math.min(14, morph.segments));
+		const symmetry = Math.max(1, Math.min(9, morph.symmetry));
+
+		g.circle(0, -30, 40 + morph.glow * 26).fill({ color: glow, alpha: 0.04 + morph.glow * 0.05 });
+
+		if (morph.bodyPlan === 'radial') {
+			for (let i = 0; i < symmetry; i++) {
+				const a = (i / symmetry) * Math.PI * 2;
+				const x1 = Math.cos(a - 0.28) * 30 * scale;
+				const y1 = -30 + Math.sin(a - 0.28) * 30 * scale;
+				const x2 = Math.cos(a) * 54 * scale;
+				const y2 = -30 + Math.sin(a) * 54 * scale;
+				const x3 = Math.cos(a + 0.28) * 30 * scale;
+				const y3 = -30 + Math.sin(a + 0.28) * 30 * scale;
+				g.poly([0, -30, x1, y1, x2, y2, x3, y3]).fill({ color: i % 2 ? base : light, alpha: 0.4 + (i % 3) * 0.12 });
+			}
+			g.circle(0, -30, 13 * scale).fill({ color: light, alpha: 0.7 });
+			g.circle(0, -30, 5 * scale).fill({ color: glow, alpha: 0.85 });
+		} else if (morph.bodyPlan === 'stalk') {
+			const top = -30 - 60 * scale;
+			g.moveTo(0, 6).bezierCurveTo(-6 * scale, -20, 8 * scale, top + 20, 0, top).stroke({ color: base, width: 5 });
+			g.moveTo(0, 6).bezierCurveTo(6 * scale, -14, -6 * scale, top + 26, 3, top + 8).stroke({ color: light, alpha: 0.6, width: 2 });
+			for (let i = 0; i < Math.min(4, morph.appendages[0]?.count ?? 2); i++) {
+				const side = i % 2 === 0 ? 1 : -1;
+				const y = -10 - i * 10;
+				g.moveTo(0, y).bezierCurveTo(side * 16, y - 6, side * 24, y - 12, side * 32, y - 22).stroke({ color: light, alpha: 0.55, width: 2 });
+			}
+			g.ellipse(0, top, 11 * scale, 16 * scale).fill({ color: light, alpha: 0.5 });
+			g.ellipse(0, top, 6 * scale, 10 * scale).fill({ color: glow, alpha: 0.55 + morph.glow * 0.35 });
+		} else if (morph.bodyPlan === 'crawler') {
+			for (let i = 0; i < segments; i++) {
+				const x = -40 * scale + i * (80 * scale) / Math.max(1, segments - 1);
+				g.ellipse(x, -26 - Math.sin(i * 0.9) * 5, (11 - i * 0.25) * scale, (8 + Math.sin(i) * 1.6) * scale).fill({ color: i % 2 ? base : light, alpha: 0.75 });
+			}
+			g.ellipse(44 * scale, -38, 11 * scale, 8 * scale).fill({ color: light });
+			g.circle(49 * scale, -40, 2.4).fill({ color: 0x111d25 });
+			g.circle(50 * scale, -41, 0.9).fill({ color: glow });
+			for (let i = 0; i < Math.min(6, morph.appendages[0]?.count ?? 3); i++) {
+				const x = -26 * scale + i * 12 * scale;
+				g.moveTo(x, -20).bezierCurveTo(x - 3, -10, x + 4, -6, x + 2, 2).stroke({ color: base, width: 2.6 });
+			}
+		} else if (morph.bodyPlan === 'filament') {
+			for (let i = 0; i < Math.max(2, Math.min(6, segments)); i++) {
+				const x = -24 + i * 10;
+				const top = -60 - i * 6;
+				g.moveTo(x, 6).bezierCurveTo(x - 10, -20, x + 12, top + 12, x - 3, top).stroke({ color: base, alpha: 0.65, width: Math.max(1.4, 2.4 - i * 0.15) });
+				g.circle(x - 3, top, 2.8).fill({ color: glow, alpha: 0.7 });
+			}
+		} else {
+			g.moveTo(-34 * scale, -46).bezierCurveTo(-40 * scale, -80, 40 * scale, -80, 34 * scale, -46).bezierCurveTo(26 * scale, -34, 12 * scale, -30, 0, -30).bezierCurveTo(-14 * scale, -30, -28 * scale, -36, -34 * scale, -46).fill({ color: light, alpha: 0.4 });
+			g.moveTo(-34 * scale, -46).bezierCurveTo(-40 * scale, -80, 40 * scale, -80, 34 * scale, -46).stroke({ color: glow, alpha: 0.65, width: 1.5 });
+			for (let i = 0; i < Math.max(3, Math.min(8, morph.appendages[0]?.count ?? 4)); i++) {
+				const x = -20 * scale + i * (40 * scale) / 3;
+				g.moveTo(x, -30).bezierCurveTo(x - 6, -12, x + 8, -2, x - 2, 12 + (i % 3) * 5).stroke({ color: base, alpha: 0.55, width: 1.4 });
+			}
+			g.circle(0, -58, 4.4).fill({ color: glow, alpha: 0.5 + morph.glow * 0.4 });
 		}
 	}
 
@@ -648,6 +720,10 @@ export class ShallowsScene {
 			view.container.alpha = state === 'undiscovered' ? 0.7 : 1;
 			view.glow.alpha = state === 'undiscovered' ? 0.5 : 1;
 		}
+	}
+
+	setSpeciesMorphology(map: Record<string, SpeciesMorphology>): void {
+		this.speciesMorphology = map;
 	}
 
 	setNames(names: Record<string, string>): void {
@@ -909,6 +985,17 @@ export class ShallowsScene {
 			}))
 		);
 	}
+}
+
+/** h, s, l in 0–1. */
+function hslToHex(h: number, s: number, l: number): number {
+	const hue = ((h % 1) + 1) % 1;
+	const a = s * Math.min(l, 1 - l);
+	const f = (n: number) => {
+		const k = (n + hue * 12) % 12;
+		return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1)))));
+	};
+	return (f(0) << 16) | (f(8) << 8) | f(4);
 }
 
 function lerpColor(a: number, b: number, t: number): number {

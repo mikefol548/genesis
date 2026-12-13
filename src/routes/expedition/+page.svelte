@@ -50,6 +50,13 @@
 	$effect(() => {
 		game.pois = poiList;
 	});
+	$effect(() => {
+		const request = game.panelRequest;
+		if (!request) return;
+		datapadTab = request.tab === 'workshop' ? 'workshop' : 'lab';
+		datapadOpen = true;
+		game.panelRequest = null;
+	});
 	const instruments = $derived(poi && session ? instrumentsFor(poi, session.inventory.resonanceScanner) : []);
 	const poiObservations = $derived(
 		poi && session ? session.observations.filter((o) => o.locationId === poi.id) : []
@@ -109,6 +116,7 @@
 				names={Object.fromEntries(poiList.map((p) => [p.id, poiName(p, i18n.current)]))}
 				pois={poiList}
 				region={region}
+				speciesMorphology={Object.fromEntries((regionState?.species ?? []).map((sp) => [sp.id, sp.morphology]))}
 			/>
 		{/key}
 
@@ -185,6 +193,11 @@
 					{:else if poi.kind !== 'SEALED_FAULT'}
 						<button onclick={() => game.collect(poi.id)}>
 							{i18n.t('instruments.collect')} <span class="cost mono">{i18n.t('instruments.collectCost')}</span>
+						</button>
+					{/if}
+					{#if session.v2 && !session.v2.stations.some((st) => st.poiId === poi.id)}
+						<button onclick={() => game.deployStation(poi.id)}>
+							Déployer une station autonome <span class="cost mono">−15 E</span>
 						</button>
 					{/if}
 				</div>

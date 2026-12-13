@@ -13,7 +13,8 @@
 		inputEnabled = true,
 		names = {},
 		pois = SHALLOWS_POIS,
-		region = undefined
+		region = undefined,
+		speciesMorphology = {}
 	}: {
 		onSelect: (poiId: string) => void;
 		onNearby?: (poiId: string | null) => void;
@@ -24,6 +25,7 @@
 		names?: Record<string, string>;
 		pois?: import('$lib/domain/types').PointOfInterest[];
 		region?: import('$lib/v2/contracts').RegionDefinition;
+		speciesMorphology?: Record<string, import('$lib/v2/contracts').SpeciesMorphology>;
 	} = $props();
 
 	let host: HTMLDivElement;
@@ -43,6 +45,7 @@
 				s.setScanner(scanner);
 				s.setInputEnabled(inputEnabled);
 				s.setNames(names);
+				s.setSpeciesMorphology(speciesMorphology);
 			})
 			.catch((err) => console.error('Pixi scene failed to initialize', err));
 		return () => {

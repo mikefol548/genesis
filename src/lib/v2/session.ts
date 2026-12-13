@@ -5,7 +5,7 @@
  * versioned `v2` block. Old saves load unchanged and are upgraded on demand.
  */
 import type { GameSession } from '$lib/domain/types';
-import type { GenerationProposal, Invention, InventionCapabilities, ProtocolRun } from './contracts';
+import type { AutonomousStation, GenerationProposal, Invention, InventionCapabilities, ProtocolRun } from './contracts';
 import { createWorldRegions, type WorldRegions } from './regions';
 
 export const V2_SESSION_SCHEMA = 2;
@@ -17,6 +17,7 @@ export interface SessionV2 {
 	protocolRuns: ProtocolRun[];
 	inventions: Invention[];
 	equipment: InventionCapabilities;
+	stations: AutonomousStation[];
 }
 
 export type GameSessionV2 = GameSession & { v2?: SessionV2 };
@@ -40,7 +41,8 @@ export function ensureV2(session: GameSessionV2): GameSessionV2 {
 			generationLog: [],
 			protocolRuns: [],
 			inventions: [],
-			equipment: { ...DEFAULT_EQUIPMENT }
+			equipment: { ...DEFAULT_EQUIPMENT },
+			stations: []
 		}
 	};
 }
