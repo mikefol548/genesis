@@ -29,5 +29,14 @@ Chronological record of the build. Times are local (Pacific).
   verified save/load against local D1.
 - 41 unit/integration tests pass; the Playwright first-expedition E2E test
   passes against the production build.
-- Remaining: deployment credentials, public repository, final visual QA,
-  Linear status updates.
+- Final QA: `npm run check` 0 errors, 41 Vitest tests pass, Playwright E2E
+  passes on the production build, Cloudflare build succeeds.
+- Visual QA evidence saved in `docs/visual-qa/`; fixed POI z-order, negative
+  chart bars, map projection, mobile header overlap.
+- Published the public repository: https://github.com/supportlovelace/genesis
+  (MIT). Two commits pushed.
+- Updated Linear: 74 of 76 issues Done; ANA-102 (delivery) and ANA-210
+  (deployment) remain In Progress.
+- Blocker: Cloudflare OAuth token expired 2026-10-14 and cannot be refreshed
+  non-interactively. Deployment resumes after `wrangler login` or with
+  `CLOUDFLARE_API_TOKEN`; commands are documented in `docs/deployment.md`.
