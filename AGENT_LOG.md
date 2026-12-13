@@ -33,7 +33,7 @@ Chronological record of the build. Times are local (Pacific).
   passes on the production build, Cloudflare build succeeds.
 - Visual QA evidence saved in `docs/visual-qa/`; fixed POI z-order, negative
   chart bars, map projection, mobile header overlap.
-- Published the public repository: https://github.com/supportlovelace/genesis
+- Published the public repository: https://github.com/mikefol548/genesis
   (MIT). Two commits pushed.
 - Updated Linear: 74 of 76 issues Done; ANA-102 (delivery) and ANA-210
   (deployment) remain In Progress.
