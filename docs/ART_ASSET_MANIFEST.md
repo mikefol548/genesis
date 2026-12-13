@@ -55,7 +55,7 @@ Pixi charge les textures @2x avec `texture.resolution = 2` (champ
 | Instruments / icônes | PNG-32 | 128 × 128 | ancre (0.5, 0.5) |
 | Tuiles de terrain | PNG-32, tileable horizontalement | **512 × 512** | bords supérieurs séparés |
 | Bordures / rim | PNG-32, tileable horizontalement | 512 × 64 | suit la courbe du sol |
-| Fonds de parallaxe | **WebP** opaque (PNG si alpha requis) | 3840 × 2160 | recadrage `slice`, 16:9 |
+| Fonds de parallaxe | **WebP** pour le ciel opaque, **PNG-32** pour les couches transparentes | 3840 × 2160 | recadrage `slice`, 16:9 |
 | Brume / fog | PNG-32 | 2048 × 512 | alpha seulement |
 | Particules / poussières | PNG-32 | 64 × 64 | grayscale, teinté à l'exécution |
 | Halo / glow | PNG-32 | 256 × 256 | additif, blanc pur |
@@ -216,12 +216,14 @@ static/art/
   character/explorer/explorer.png
   character/explorer/explorer.json
   backgrounds/shallows/sky.webp
-  backgrounds/shallows/far.webp
-  backgrounds/shallows/mid.webp
-  backgrounds/shallows/ridge.webp
+  backgrounds/shallows/far.png
+  backgrounds/shallows/mid.png
+  backgrounds/shallows/ridge.png
   backgrounds/shallows/fog.png
-  backgrounds/glass-terrace/{sky,far,mid,ridge}.webp
-  backgrounds/deep-gallery/{sky,far,mid,ridge}.webp
+  backgrounds/glass-terrace/sky.webp
+  backgrounds/glass-terrace/{far,mid,ridge}.png
+  backgrounds/deep-gallery/sky.webp
+  backgrounds/deep-gallery/{far,mid,ridge}.png
   terrain/shallows/{ground-top,ground-body,rim,pool,moss}.png
   terrain/shallows/crack-01.png
   foreground/shallows/reeds.png
@@ -232,14 +234,20 @@ static/art/
   poi/shallows/{station,veyrite,lithara,auralis,koru,fault}.png
   station/dome.png
   instruments/scanner.png
-  ui/{frame-panel,tab-active,glyph-scan}.png
+  ui/{title-hero.webp,frame-panel,tab-active,glyph-scan}.png
 ```
 
 Règles : minuscules, `kebab-case`, pas d'espaces ni d'accents, extension
 explicite, suffixe `@2x` réservé aux variantes de densité (le manifeste
 déclare la résolution), un dossier par catégorie.
 
-## 14. Classification
+## 14. Premier lot de production
+
+Le sous-lot immédiatement exploitable pour un premier vertical slice visuel
+(23 fichiers, ordre de production imposé) est spécifié dans
+[`ART_ASSET_BATCH_01.md`](./ART_ASSET_BATCH_01.md).
+
+## 15. Classification
 
 **Indispensables (bloquants pour l'acceptation artistique)**
 personnage + spritesheet ; fonds de parallaxe des 3 régions ; tuiles de terrain ;
@@ -254,7 +262,7 @@ morphologies d'espèces générées (assemblage + teinte + lueur), palettes
 régionales, positions/taille des organismes, population, animations de
 croissance, particules et brume, états de découverte.
 
-## 15. Intégration PixiJS
+## 16. Intégration PixiJS
 
 - Registre typé : `src/lib/art/manifest.ts` (clé → chemin, type, dimensions,
   ancre, résolution, essentiel).

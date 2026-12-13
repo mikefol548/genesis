@@ -34,7 +34,10 @@ export interface ArtAsset {
 	category: ArtCategory;
 }
 
-const bg = (region: string, biome: Biome, layer: string, ext = 'webp'): ArtAsset => ({
+// Opaque sky is WebP; transparent parallax layers are PNG-32.
+const bg = (region: string, biome: Biome, layer: string): ArtAsset => {
+	const ext = layer === 'sky' ? 'webp' : 'png';
+	return {
 	key: `bg.${biome}.${layer}`,
 	path: `/art/backgrounds/${region}/${layer}.${ext}`,
 	type: 'image',
@@ -44,7 +47,8 @@ const bg = (region: string, biome: Biome, layer: string, ext = 'webp'): ArtAsset
 	essential: true,
 	region: biome,
 	category: 'background'
-});
+	};
+};
 
 const terrain = (region: string, biome: Biome, name: string, w = 512, h = 512): ArtAsset => ({
 	key: `terrain.${biome}.${name}`,
@@ -89,7 +93,7 @@ const organism = (bodyPlan: string, part: string, w = 256, h = 256): ArtAsset =>
 	type: 'image',
 	width: w,
 	height: h,
-	anchor: { x: 0.5, y: 1 },
+	anchor: part.includes('glow') ? { x: 0.5, y: 0.5 } : { x: 0.5, y: 1 },
 	resolution: 2,
 	category: 'organism'
 });
@@ -154,6 +158,7 @@ export const ART_MANIFEST: ArtAsset[] = [
 	organism('glow', 'eye-glow'),
 
 	// UI
+	{ key: 'ui.title-hero', path: '/art/ui/title-hero.webp', type: 'image', width: 3840, height: 2160, anchor: { x: 0, y: 0 }, resolution: 1, essential: true, category: 'ui' },
 	{ key: 'ui.frame-panel', path: '/art/ui/frame-panel.png', type: 'image', width: 256, height: 256, resolution: 2, category: 'ui' },
 	{ key: 'ui.glyph-scan', path: '/art/ui/glyph-scan.png', type: 'image', width: 64, height: 64, resolution: 2, category: 'ui' }
 ];
