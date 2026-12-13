@@ -2,8 +2,98 @@
 	import { onMount } from 'svelte';
 	import { game } from '$lib/game/store.svelte';
 	import OrganismArt from '$lib/components/OrganismArt.svelte';
+	import SpeciesArt from '$lib/components/SpeciesArt.svelte';
+	import { currentRegion, currentRegionState } from '$lib/v2/regions';
+	import { fallbackSpecies } from '$lib/v2/species';
+	import type { Species } from '$lib/v2/contracts';
+	import type { SpeciesProposal } from '$lib/ai/generator';
 
 	onMount(() => game.init());
+
+	const worldRegions = $derived(game.session?.v2?.worldRegions);
+	const activeRegion = $derived(worldRegions ? currentRegion(worldRegions) : null);
+	const activeState = $derived(worldRegions ? currentRegionState(worldRegions) : null);
+	const livingSpecies = $derived(activeState?.species.filter((s) => s.discovered) ?? []);
+
+	let generating = $state(false);
+	let generationError = $state<string | null>(null);
+	let fallbackNotice = $state<string | null>(null);
+	let proposal = $state<{
+		accepted: boolean;
+		proposal: SpeciesProposal;
+		species?: Species | null;
+		validation: { accepted: boolean; errors: string[]; warnings: string[]; species?: Species; controlSimulation: { finalPopulation: number } | null };
+		attempts: { responseId: string; accepted: boolean; errors: string[] }[];
+		model: string;
+		usage?: { inputTokens: number; outputTokens: number };
+	} | null>(null);
+
+	async function generate(): Promise<void> {
+		if (!game.session || !activeRegion || !activeState) return;
+		generating = true;
+		generationError = null;
+		proposal = null;
+		fallbackNotice = null;
+		try {
+			const res = await fetch('/api/generate/species', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					region: {
+						id: activeRegion.id,
+						name: activeRegion.name,
+						biome: activeRegion.biome,
+						climate: activeRegion.climate,
+						niches: activeRegion.niches
+					},
+					state: { regionId: activeState.regionId, tick: activeState.tick, species: activeState.species },
+					seed: game.session.meta.seed,
+					index: activeState.species.length
+				})
+			});
+			const data = await res.json();
+			if (!res.ok) {
+				generationError = data.error ?? 'Génération impossible.';
+				return;
+			}
+			proposal = data;
+		} catch (err) {
+			generationError = err instanceof Error ? err.message : 'Erreur réseau.';
+		} finally {
+			generating = false;
+		}
+	}
+
+	function accept(): void {
+		if (!proposal?.validation.species || !game.session) return;
+		const attempt = proposal.attempts[proposal.attempts.length - 1];
+		game.commitSpecies(proposal.validation.species, proposal.proposal, attempt?.responseId ?? '', proposal.model);
+		proposal = null;
+	}
+
+	function useFallback(): void {
+		if (!game.session || !activeRegion || !activeState) return;
+		const species = fallbackSpecies(game.session.meta.seed, activeRegion, activeState);
+		game.commitSpecies(
+			species,
+			{
+				name: species.name,
+				genus: species.genus,
+				niche: species.niche,
+				diet: species.diet,
+				morphology: species.morphology,
+				traits: species.traits,
+				relationships: species.relationships,
+				rationale: 'Repli déterministe local : le générateur Savant est indisponible. Cette espèce est dérivée de la graine de l’expédition, pas d’un appel modèle.',
+				confidence: 0.2
+			},
+			'local-fallback',
+			'deterministic-fallback'
+		);
+		fallbackNotice = 'Espèce créée par repli déterministe (Savant indisponible).';
+		generationError = null;
+	}
+
 
 	const session = $derived(game.session);
 	const hasObservation = (target: string, instrument?: string) =>
@@ -124,6 +214,89 @@
 			Fields appear only once the expedition holds evidence for them. Locked entries are not hidden knowledge the game is
 			withholding for effect: they are questions the player has not yet measured.
 		</p>
+
+		{#if activeRegion && activeState}
+			<section class="living">
+				<div class="living-head">
+					<div>
+						<div class="label">MONDE VIVANT · {activeRegion.name.toUpperCase()} · CYCLE {activeState.tick}</div>
+						<h2>Espèces observées</h2>
+					</div>
+					<button class="primary" onclick={generate} disabled={generating}>
+						{generating ? 'Génération en cours…' : 'Générer une espèce avec Savant'}
+					</button>
+				</div>
+
+				<div class="species-grid">
+					{#each livingSpecies as sp (sp.id)}
+						<div class="species-card panel">
+							<SpeciesArt morphology={sp.morphology} size={86} />
+							<div class="sp-body">
+								<span class="mono sp-id">{sp.id}</span>
+								<h3>{sp.name}</h3>
+								<div class="mono sp-meta">{sp.niche} · {sp.diet} · {Math.round(sp.population)} ind.</div>
+								<div class="mono sp-lineage">{sp.lineage.parentId ? `lignée ${sp.lineage.parentId} · gén. ${sp.lineage.generation}` : 'population fondatrice'}</div>
+							</div>
+						</div>
+					{/each}
+				</div>
+
+				{#if generationError}
+					<div class="gen-error panel">
+						<p>{generationError}</p>
+						<div class="gen-actions">
+							<button onclick={generate}>Réessayer</button>
+							<button onclick={useFallback}>Repli déterministe local</button>
+						</div>
+						<p class="small muted">Le repli est clairement identifié : aucune génération Savant n’est simulée.</p>
+					</div>
+				{/if}
+				{#if fallbackNotice}
+					<p class="gen-note mono">{fallbackNotice}</p>
+				{/if}
+
+				{#if proposal}
+					<div class="proposal panel" class:rejected={!proposal.accepted}>
+						<div class="proposal-head">
+							<div>
+								<div class="label">{proposal.accepted ? 'PROPOSITION VALIDÉE PAR LE MOTEUR' : 'PROPOSITION REJETÉE PAR LE MOTEUR'}</div>
+								<h3>{proposal.proposal.name}</h3>
+								<span class="mono genus">genre {proposal.proposal.genus} · niche {proposal.proposal.niche} · {proposal.proposal.diet}</span>
+							</div>
+							<SpeciesArt morphology={proposal.proposal.morphology} size={110} />
+						</div>
+						<p class="rationale">{proposal.proposal.rationale}</p>
+						<div class="proposal-stats mono">
+							<span>confiance modèle {(proposal.proposal.confidence * 100).toFixed(0)}%</span>
+							<span>réponse {proposal.attempts[proposal.attempts.length - 1]?.responseId.slice(0, 18)}…</span>
+							{#if proposal.validation.controlSimulation}
+								<span>population après contrôle : {proposal.validation.controlSimulation.finalPopulation.toFixed(1)}</span>
+							{/if}
+							{#if proposal.usage}
+								<span>tokens {proposal.usage.inputTokens} → {proposal.usage.outputTokens}</span>
+							{/if}
+						</div>
+						{#if proposal.validation.errors.length}
+							<ul class="proposal-errors">
+								{#each proposal.validation.errors as e}<li>{e}</li>{/each}
+							</ul>
+						{/if}
+						{#if proposal.validation.warnings.length}
+							<ul class="proposal-warnings">
+								{#each proposal.validation.warnings as w}<li>{w}</li>{/each}
+							</ul>
+						{/if}
+						<div class="gen-actions">
+							{#if proposal.accepted}
+								<button class="primary" onclick={accept}>Accepter et intégrer au monde</button>
+							{/if}
+							<button onclick={generate}>Proposer une autre espèce</button>
+							<button onclick={() => (proposal = null)}>Rejeter</button>
+						</div>
+					</div>
+				{/if}
+			</section>
+		{/if}
 
 		<div class="entries">
 			{#each entries as entry}
@@ -327,6 +500,130 @@
 	}
 	.pad {
 		padding: 40px 0;
+	}
+	.living {
+		margin: 0 0 34px;
+		display: grid;
+		gap: 14px;
+	}
+	.living-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+	.living-head h2 {
+		font-size: 34px;
+		margin-top: 4px;
+	}
+	.species-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		gap: 12px;
+	}
+	.species-card {
+		display: grid;
+		grid-template-columns: 86px 1fr;
+		gap: 12px;
+		padding: 12px;
+		align-items: center;
+	}
+	.sp-body {
+		display: grid;
+		gap: 3px;
+	}
+	.sp-id {
+		font-size: 8px;
+		letter-spacing: 0.12em;
+		color: var(--amber);
+	}
+	.species-card h3 {
+		font-size: 24px;
+		line-height: 1.1;
+	}
+	.sp-meta,
+	.sp-lineage {
+		font-size: 8.5px;
+		letter-spacing: 0.06em;
+		color: rgba(213, 201, 169, 0.45);
+	}
+	.gen-error {
+		padding: 14px;
+		border-color: rgba(214, 139, 83, 0.5);
+		display: grid;
+		gap: 10px;
+	}
+	.gen-error p {
+		margin: 0;
+		font-size: 12px;
+		color: var(--amber);
+	}
+	.gen-actions {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.gen-actions button {
+		font-size: 9px;
+		padding: 6px 10px;
+	}
+	.gen-note {
+		font-size: 9px;
+		color: var(--mineral);
+		margin: 0;
+	}
+	.proposal {
+		padding: 18px;
+		display: grid;
+		gap: 12px;
+		border-color: rgba(119, 169, 154, 0.5);
+	}
+	.proposal.rejected {
+		border-color: rgba(214, 139, 83, 0.55);
+	}
+	.proposal-head {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		align-items: flex-start;
+	}
+	.proposal-head h3 {
+		font-size: 30px;
+		line-height: 1;
+		margin: 5px 0;
+	}
+	.genus {
+		font-size: 9px;
+		color: rgba(213, 201, 169, 0.45);
+	}
+	.rationale {
+		font-family: var(--font-display);
+		font-size: 17px;
+		line-height: 1.5;
+		color: rgba(213, 201, 169, 0.8);
+		margin: 0;
+	}
+	.proposal-stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		font-size: 8px;
+		color: rgba(213, 201, 169, 0.4);
+	}
+	.proposal-errors,
+	.proposal-warnings {
+		margin: 0;
+		padding-left: 16px;
+		font-size: 11px;
+		display: grid;
+		gap: 3px;
+	}
+	.proposal-errors {
+		color: var(--amber);
+	}
+	.proposal-warnings {
+		color: rgba(213, 201, 169, 0.5);
 	}
 	@media (max-width: 760px) {
 		.shell {

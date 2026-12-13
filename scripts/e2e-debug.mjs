@@ -1,0 +1,30 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
+await page.goto('http://localhost:4173', { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: /Nouvelle expédition|New Expedition/i }).first().click();
+await page.waitForTimeout(1800);
+const gotIt = page.getByRole('button', { name: /Compris|Got it/ });
+if (await gotIt.count()) await gotIt.first().click();
+const canvas = page.locator('canvas');
+const box = await canvas.boundingBox();
+const scale = Math.max(box.width / 1600, box.height / 900);
+const offsetX = (box.width - 1600 * scale) / 2;
+const offsetY = (box.height - 900 * scale) / 2;
+await canvas.click({ position: { x: offsetX + 1000 * scale, y: offsetY + 620 * scale } });
+await page.waitForTimeout(600);
+console.log('inspector:', await page.locator('.inspector h2').textContent().catch(() => 'none'));
+await page.getByRole('button', { name: /Sismomètre|Seismometer/ }).click();
+await page.waitForTimeout(400);
+await page.locator('.inspector .close').click();
+await page.waitForTimeout(400);
+const host = page.locator('.canvas-host');
+console.log('after close x:', await host.getAttribute('data-player-x'));
+await page.keyboard.down('ArrowRight');
+for (let i = 0; i < 10; i++) {
+  await page.waitForTimeout(2000);
+  console.log((i+1)*2, await host.getAttribute('data-player-x'), await host.getAttribute('data-nearby'));
+}
+await page.keyboard.up('ArrowRight');
+await browser.close();

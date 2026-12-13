@@ -40,3 +40,21 @@ Chronological record of the build. Times are local (Pacific).
 - Blocker: Cloudflare OAuth token expired 2026-10-14 and cannot be refreshed
   non-interactively. Deployment resumes after `wrangler login` or with
   `CLOUDFLARE_API_TOKEN`; commands are documented in `docs/deployment.md`.
+
+## 2026-12-13 · Genesis 2.0 migration
+
+- Read the four Genesis 2.0 documents and all 26 [V2] tickets from Linear.
+- Audited the V1 repository and wrote `docs/v2-audit.md` (reusable vs to-replace).
+- Added V2 contracts, an extensible mechanism grammar, dynamic ecology with
+  evolution, persistent regions, Savant species generation with engine
+  validation, free protocols and the invention workshop (30 new unit tests).
+- Rewrote the expedition Pixi scene as a traversable side-scroller with a
+  controllable explorer, camera, parallax, proximity interaction and
+  region-dependent terrain/palette; added the DataPad, guided mission,
+  tutorial, French-first i18n and generative audio.
+- Ran a live Savant generation: proposal accepted by the control simulation,
+  species persisted across reload.
+- Ran the multi-question long-context evaluation (4 questions × 4 dossier
+  configurations), saved every raw result, including failures, in
+  `docs/evaluation/v2/`.
+- Playwright first-expedition E2E passes on the production build.

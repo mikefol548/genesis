@@ -47,28 +47,34 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 	};
 
 	try {
-		const response = await callSavant({
-			instructions: NOVA_INSTRUCTIONS,
-			input: buildNovaInput(context, question, body.hypothesis),
-			jsonSchema: { name: 'nova_investigation', schema: NOVA_JSON_SCHEMA as unknown as Record<string, unknown> },
-			previousResponseId: body.previousResponseId,
-			effort: body.effort ?? 'high',
-			maxOutputTokens: 8000
-		});
-
-		let parsed: unknown;
-		try {
-			parsed = JSON.parse(response.outputText);
-		} catch {
-			return json(
-				{ error: 'NOVA returned a non-JSON response. The investigation was not recorded.', raw: response.outputText.slice(0, 500) },
-				{ status: 502 }
-			);
+		let response: Awaited<ReturnType<typeof callSavant>> | null = null;
+		let validated: ReturnType<typeof novaInvestigationSchema.safeParse> | null = null;
+		for (let attempt = 0; attempt < 2; attempt++) {
+			response = await callSavant({
+				instructions: NOVA_INSTRUCTIONS,
+				input:
+					buildNovaInput(context, question, body.hypothesis) +
+					(attempt > 0
+						? '\n\n## Correction required\nYour previous answer was not valid. Return ONLY a JSON object matching the requested schema, with a non-empty claims array and every string field filled.'
+						: ''),
+				jsonSchema: { name: 'nova_investigation', schema: NOVA_JSON_SCHEMA as unknown as Record<string, unknown> },
+				previousResponseId: body.previousResponseId,
+				effort: body.effort ?? 'high',
+				maxOutputTokens: 8000
+			});
+			let parsed: unknown;
+			try {
+				parsed = JSON.parse(response.outputText);
+			} catch {
+				validated = null;
+				continue;
+			}
+			validated = novaInvestigationSchema.safeParse(parsed);
+			if (validated.success) break;
 		}
-		const validated = novaInvestigationSchema.safeParse(parsed);
-		if (!validated.success) {
+		if (!response || !validated?.success) {
 			return json(
-				{ error: 'NOVA returned an invalid investigation structure.', issues: validated.error.issues.slice(0, 5) },
+				{ error: 'NOVA returned an invalid investigation after retry. The investigation was not recorded.', raw: response?.outputText.slice(0, 400) },
 				{ status: 502 }
 			);
 		}

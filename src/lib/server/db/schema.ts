@@ -229,3 +229,85 @@ export const TABLES = {
 
 /** Stable composite key helper for join tables. */
 export const compositeKey = primaryKey;
+
+/* ------------------------- Genesis 2.0 entities ------------------------- */
+
+export const regions = sqliteTable('regions', {
+	id: text('id').primaryKey(),
+	expeditionId: text('expedition_id').notNull().references(() => expeditions.id),
+	name: text('name').notNull(),
+	biome: text('biome').notNull(),
+	seed: integer('seed').notNull(),
+	discovered: integer('discovered').notNull().default(0),
+	source: text('source').notNull(),
+	definitionHash: text('definition_hash').notNull(),
+	definition: text('definition').notNull(),
+	createdAt: integer('created_at').notNull()
+});
+
+export const species = sqliteTable('species', {
+	id: text('id').primaryKey(),
+	expeditionId: text('expedition_id').notNull().references(() => expeditions.id),
+	regionId: text('region_id').notNull(),
+	name: text('name').notNull(),
+	genus: text('genus').notNull(),
+	niche: text('niche').notNull(),
+	diet: text('diet').notNull(),
+	population: real('population').notNull(),
+	carryingCapacity: real('carrying_capacity').notNull(),
+	parentId: text('parent_id'),
+	generation: integer('generation').notNull().default(0),
+	source: text('source').notNull(),
+	discovered: integer('discovered').notNull().default(0),
+	morphology: text('morphology').notNull(),
+	traits: text('traits').notNull()
+});
+
+export const populations = sqliteTable(
+	'populations',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		expeditionId: text('expedition_id').notNull().references(() => expeditions.id),
+		regionId: text('region_id').notNull(),
+		speciesId: text('species_id').notNull(),
+		tick: integer('tick').notNull(),
+		population: real('population').notNull()
+	},
+	(t) => [index('populations_species').on(t.speciesId, t.tick)]
+);
+
+export const generationProposals = sqliteTable('generation_proposals', {
+	id: text('id').primaryKey(),
+	expeditionId: text('expedition_id').notNull().references(() => expeditions.id),
+	regionId: text('region_id').notNull(),
+	niche: text('niche').notNull(),
+	model: text('model').notNull(),
+	responseId: text('response_id').notNull(),
+	accepted: integer('accepted').notNull(),
+	errors: text('errors').notNull(),
+	payload: text('payload').notNull(),
+	createdAt: integer('created_at').notNull()
+});
+
+export const protocolRuns = sqliteTable('protocol_runs', {
+	id: text('id').primaryKey(),
+	expeditionId: text('expedition_id').notNull().references(() => expeditions.id),
+	protocolId: text('protocol_id').notNull(),
+	protocolVersion: integer('protocol_version').notNull(),
+	tick: integer('tick').notNull(),
+	negative: integer('negative').notNull(),
+	aggregate: text('aggregate').notNull(),
+	steps: text('steps').notNull(),
+	provenance: text('provenance').notNull()
+});
+
+export const inventions = sqliteTable('inventions', {
+	id: text('id').primaryKey(),
+	expeditionId: text('expedition_id').notNull().references(() => expeditions.id),
+	name: text('name').notNull(),
+	blueprint: text('blueprint').notNull(),
+	capabilities: text('capabilities').notNull(),
+	validated: integer('validated').notNull(),
+	validationScore: real('validation_score').notNull(),
+	integratedAtTick: integer('integrated_at_tick')
+});

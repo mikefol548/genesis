@@ -1,0 +1,137 @@
+{
+  "ok": true,
+  "questionId": "Q1",
+  "configId": "reduced",
+  "mode": "reduced",
+  "k": null,
+  "question": "What drives Auralis luminescence, and which archive records must be discounted before answering? Propose the decisive experiment.",
+  "durationMs": 133705,
+  "context": {
+    "estimatedTokens": 14192,
+    "recordCount": 67,
+    "archiveRecords": 62,
+    "coverage": 0.041666666666666664
+  },
+  "usage": {
+    "inputTokens": 17837,
+    "outputTokens": 7231,
+    "reasoningTokens": 6241,
+    "totalTokens": 25068,
+    "cachedTokens": 17792
+  },
+  "score": {
+    "keyEvidenceRecall": 0,
+    "admitsUncertainty": true,
+    "inventedCompound": false,
+    "unresolvableHonest": null,
+    "keyEvidenceFound": [],
+    "keyEvidenceMissing": [
+      "ARC-M07K2F",
+      "ARC-M11K4F",
+      "ARC-L02K1",
+      "ARC-S01K101"
+    ],
+    "faultGainDetected": true,
+    "faultLightLeakDetected": true,
+    "unsupportedCitationCount": 0,
+    "claimsWithoutEvidence": 0,
+    "experimentMentionsCrossedDesign": true,
+    "experimentMentionsResonance": true
+  },
+  "investigation": {
+    "researchInsight": "Auralis luminescence is primarily mechano-sensitive, driven by substrate vibration/resonance near 7.83 Hz rather than ambient light. The strongest direct evidence is RUN-E003-0005: vibration alone raised luminescence by 2.63 lux, while light alone changed it by -0.05 lux. Veyrite piezoelectric coupling is a plausible mechanism, but it remains a hypothesis, not a validated discovery.",
+    "claims": [
+      {
+        "text": "Auralis responds strongly to 7.83 Hz vibration and weakly to light.",
+        "kind": "inference",
+        "evidenceIds": [
+          "RUN-E003-0005",
+          "ARC-L47K1",
+          "ARC-L47K2",
+          "ARC-L47K3",
+          "ARC-L47K4",
+          "ARC-L47K5",
+          "ARC-L47K6"
+        ]
+      },
+      {
+        "text": "The basin contains a persistent narrowband substrate line at 7.83 Hz.",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-S47K101",
+          "ARC-S47K201",
+          "ARC-S47K301",
+          "ARC-S47K401",
+          "ARC-S47K501",
+          "ARC-S47K601"
+        ]
+      },
+      {
+        "text": "Veyrite converts mechanical strain into charge and is anisotropic along the vein axis.",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-L48K1"
+        ]
+      },
+      {
+        "text": "Veyrite piezoelectric coupling may transduce substrate strain into the signal that excites Auralis; the sealed fault margin may couple a deeper resonator.",
+        "kind": "hypothesis",
+        "evidenceIds": [
+          "ARC-L48K1",
+          "ARC-R47",
+          "ARC-R48"
+        ]
+      }
+    ],
+    "supportingEvidence": [
+      "RUN-E003-0005",
+      "ARC-L47K1",
+      "ARC-L47K2",
+      "ARC-L47K3",
+      "ARC-L47K4",
+      "ARC-L47K5",
+      "ARC-L47K6",
+      "ARC-S47K101",
+      "ARC-B47K1",
+      "ARC-B48K1",
+      "ARC-L48K1"
+    ],
+    "contradictoryEvidence": [
+      "RUN-E003-0005",
+      "ARC-L47K6",
+      "ARC-B47K1",
+      "ARC-B47K2",
+      "ARC-B47K3",
+      "ARC-B47K4",
+      "ARC-B47K5",
+      "ARC-B47K6"
+    ],
+    "alternativeHypotheses": [
+      "Photic modulation: ambient light could weakly suppress or modulate the vibration response, as suggested by the negative interaction in RUN-E003-0005.",
+      "Non-specific mechanical startle: any vibration, not specifically 7.83 Hz resonance, could evoke luminescence; this requires an off-resonance control.",
+      "Tidal/environmental covariance: tide phase correlates with the substrate line amplitude, so a hidden tidal covariate could confound the Auralis-luminescence relationship."
+    ],
+    "confidence": 0.78,
+    "missingInformation": [
+      "No direct electrophysiological recording from Auralis is present in the dossier.",
+      "The actual cycle 4-6 K2 and cycle 9-10 K4 faulty-window records are not included in this reduced dossier, so they cannot be re-examined here.",
+      "No off-resonance vibration control is reported in the supplied records."
+    ],
+    "suggestedExperiments": [
+      "EXP-E003 controlled stimulus comparison: dark-adapted Auralis in the repaired K4 enclosure; crossed design with vibration on/off at 7.83 Hz versus off-resonance frequencies (for example 5.00 Hz and 10.00 Hz) at matched 2 mm amplitude, and light 0 versus 500 lux; include a sham-vibration arm; n >= 12; measure luminescence, latency and saturation.",
+      "EXP-E001 Veyrite response: run a frequency sweep around 7.83 Hz on a Veyrite micro-specimen while measuring piezo voltage, to test whether the transducer output peaks at the same frequency that excites Auralis."
+    ],
+    "knowledgeEntities": [
+      "Auralis",
+      "Veyrite",
+      "7.83 Hz substrate line",
+      "Koru",
+      "Lithara"
+    ],
+    "evidenceVerified": true,
+    "unsupportedCitations": []
+  },
+  "responseId": "resp_01a26eb542207b4b801e13cc8696aa19",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:23:51.490Z"
+}

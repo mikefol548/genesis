@@ -1,54 +1,78 @@
 /**
- * Runs the reproducible long-context evaluation against a local Genesis server
- * and saves the verbatim results (including failures) to docs/evaluation/.
+ * Genesis 2.0 long-context evaluation runner.
+ *
+ * Runs the same questions against four dossier configurations and saves every
+ * raw result (including failures) to docs/evaluation/v2/.
  *
  * Usage: node scripts/run-evaluation.mjs [baseUrl]
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 
 const BASE = process.argv[2] ?? process.env.GENESIS_URL ?? 'http://localhost:5173';
-const MODES = ['full', 'retrieval', 'reduced'];
-const out = { startedAt: new Date().toISOString(), baseUrl: BASE, question: null, modes: {} };
+const OUT_DIR = 'docs/evaluation/v2';
+mkdirSync(OUT_DIR, { recursive: true });
 
-mkdirSync('docs/evaluation', { recursive: true });
+const CONFIGS = [
+	{ id: 'full', mode: 'full', k: undefined },
+	{ id: 'retrieval300', mode: 'retrieval', k: 300 },
+	{ id: 'retrieval40', mode: 'retrieval', k: 40 },
+	{ id: 'reduced', mode: 'reduced' }
+];
 
-for (const mode of MODES) {
+// Bounded matrix: full + generous RAG on every question; cheap baselines on Q1/Q4.
+const MATRIX = [
+	['Q1', 'full'], ['Q1', 'retrieval300'], ['Q1', 'retrieval40'], ['Q1', 'reduced'],
+	['Q2', 'full'], ['Q2', 'retrieval300'],
+	['Q3', 'full'], ['Q3', 'retrieval300'],
+	['Q4', 'full'], ['Q4', 'retrieval300'], ['Q4', 'reduced']
+];
+
+const summary = [];
+for (const [questionId, configId] of MATRIX) {
+	const config = CONFIGS.find((c) => c.id === configId);
+	const path = `${OUT_DIR}/${questionId}_${configId}.json`;
+	if (existsSync(path)) {
+		const existing = JSON.parse(readFileSync(path, 'utf8'));
+		summary.push({ questionId, configId, cached: true, ok: existing.ok, tokens: existing.usage?.inputTokens, recall: existing.score?.keyEvidenceRecall });
+		console.log(`${questionId}/${configId}: already saved, skipped`);
+		continue;
+	}
+	process.stdout.write(`${questionId}/${configId} … `);
 	const started = Date.now();
-	process.stdout.write(`\n=== ${mode.toUpperCase()} ===\n`);
 	try {
 		const res = await fetch(`${BASE}/api/evaluation`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ mode })
+			body: JSON.stringify({ mode: config.mode, k: config.k, questionId })
 		});
 		const data = await res.json();
-		out.question = data.question ?? out.question;
-		out.modes[mode] = res.ok
+		const record = res.ok
 			? {
 					ok: true,
+					questionId,
+					configId,
+					mode: config.mode,
+					k: config.k ?? null,
+					question: data.question,
 					durationMs: Date.now() - started,
 					context: data.context,
 					usage: data.usage,
 					score: data.score,
 					investigation: data.investigation,
-					responseId: data.responseId
+					responseId: data.responseId,
+					model: data.model,
+					recordedAt: new Date().toISOString()
 				}
-			: { ok: false, status: res.status, error: data.error };
-		if (res.ok) {
-			console.log(`context ≈ ${data.context.estimatedTokens} tokens, ${data.context.recordCount} records, coverage ${(data.context.coverage * 100).toFixed(1)}%`);
-			console.log(`usage: in ${data.usage.inputTokens} out ${data.usage.outputTokens} (reasoning ${data.usage.reasoningTokens})`);
-			console.log(`key evidence recall: ${(data.score.keyEvidenceRecall * 100).toFixed(0)}% → ${data.score.keyEvidenceFound.join(', ') || 'none'}`);
-			console.log(`gain fault: ${data.score.faultGainDetected} · light leak: ${data.score.faultLightLeakDetected} · unsupported: ${data.score.unsupportedCitationCount}`);
-			console.log(`insight: ${data.investigation.researchInsight.slice(0, 300)}…`);
-		} else {
-			console.log('FAILED:', res.status, data.error);
-		}
+			: { ok: false, questionId, configId, status: res.status, error: data.error, recordedAt: new Date().toISOString() };
+		writeFileSync(path, JSON.stringify(record, null, 2) + '\n');
+		summary.push({ questionId, configId, ok: record.ok, tokens: record.usage?.inputTokens, recall: record.score?.keyEvidenceRecall });
+		console.log(record.ok ? `${record.usage.inputTokens} in · recall ${((record.score.keyEvidenceRecall ?? 0) * 100).toFixed(0)}%` : `FAILED ${record.error}`);
 	} catch (err) {
-		out.modes[mode] = { ok: false, error: err instanceof Error ? err.message : String(err) };
-		console.log('FAILED:', out.modes[mode].error);
+		const record = { ok: false, questionId, configId, error: err instanceof Error ? err.message : String(err) };
+		writeFileSync(path, JSON.stringify(record, null, 2) + '\n');
+		summary.push({ questionId, configId, ok: false });
+		console.log('NETWORK FAILURE', record.error);
 	}
 }
-
-out.finishedAt = new Date().toISOString();
-writeFileSync('docs/evaluation/results.json', JSON.stringify(out, null, 2) + '\n');
-console.log('\nSaved docs/evaluation/results.json');
+writeFileSync(`${OUT_DIR}/INDEX.json`, JSON.stringify({ generatedAt: new Date().toISOString(), base: BASE, matrix: MATRIX, summary }, null, 2) + '\n');
+console.log('\\nSaved index to', `${OUT_DIR}/INDEX.json`);

@@ -2,14 +2,18 @@
 	import { onMount } from 'svelte';
 	import { game } from '$lib/game/store.svelte';
 	import { SECONDARY_DESTINATION } from '$lib/sim/world';
+	import { currentRegion, currentRegionState } from '$lib/v2/regions';
 
 	onMount(() => game.init());
 
 	const session = $derived(game.session);
 	const locations = $derived(session?.mapLocations ?? []);
 	const scanner = $derived(session?.inventory.resonanceScanner ?? false);
+	const world = $derived(session?.v2?.worldRegions);
+	const region = $derived(world ? currentRegion(world) : null);
+	const regionState = $derived(world ? currentRegionState(world) : null);
 	const station = $derived(locations.find((l) => l.id === 'POI-STATION'));
-	const youX = $derived(90 + ((station?.x ?? 210) / 1600) * 780);
+	const youX = $derived(90 + ((station?.x ?? 300) / 4600) * 780);
 	const youY = $derived(90 + ((station?.y ?? 470) / 900) * 440);
 </script>
 
@@ -27,7 +31,49 @@
 	{#if !session}
 		<p class="muted pad">No active expedition. <a href="/">Start one.</a></p>
 	{:else}
-		<div class="map-wrap panel">
+		{#if world && region}
+		<section class="regions">
+			{#each world.regions as r (r.id)}
+				{@const state = world.states[r.id]}
+				<div class="region-card panel" class:current={r.id === world.currentRegionId}>
+					<div class="r-head">
+						<span class="mono r-id">{r.id}</span>
+						<span class="mono r-status">{r.id === world.currentRegionId ? 'SUR PLACE' : r.discovered ? 'DÉCOUVERTE' : 'INCONNUE'}</span>
+					</div>
+					<h3>{r.discovered ? r.name : 'Zone inconnue'}</h3>
+					<p class="mono small">{r.biome} · {r.niches.length} niches · {state.species.filter((x) => x.discovered).length} espèces</p>
+					<div class="r-actions">
+						{#if !r.discovered}
+							<button onclick={() => game.discoverRegion(r.id)}>Sonder la région</button>
+						{:else if r.id !== world.currentRegionId}
+							<button class="primary" onclick={() => game.travel(r.id)}>Voyager</button>
+						{:else}
+							<button onclick={() => game.advanceEcology(5)}>Simuler 5 jours</button>
+						{/if}
+					</div>
+				</div>
+			{/each}
+		</section>
+		<section class="ecosystem panel">
+			<div class="label">ÉCOSYSTÈME · {region.name} · CYCLE {regionState?.tick ?? 0}</div>
+			<div class="species-row">
+				{#each regionState?.species.filter((x) => x.discovered) ?? [] as sp (sp.id)}
+					<div class="species-chip">
+						<span class="mono">{sp.id}</span>
+						<b>{sp.name}</b>
+						<span class="pop mono">{Math.round(sp.population)} ind.</span>
+					</div>
+				{/each}
+			</div>
+			<div class="eco-foot mono">
+				<span>{regionState?.history.length ?? 0} mesures historiques conservées</span>
+				<span>{regionState?.events.length ?? 0} événements écologiques</span>
+				<span>{session.inventory.specimenIds.length}/{session.inventory.capacity} échantillons</span>
+			</div>
+		</section>
+	{/if}
+
+	<div class="map-wrap panel">
 			<svg viewBox="0 0 1000 640" role="img" aria-label="Map of the Resonant Basin">
 				<defs>
 					<radialGradient id="basin" cx="50%" cy="50%" r="65%">
@@ -64,7 +110,7 @@
 
 				<!-- locations -->
 				{#each locations.filter((l) => l.id !== 'POI-STATION') as loc (loc.id)}
-					{@const x = 90 + (loc.x / 1600) * 780}
+					{@const x = 90 + (loc.x / 4600) * 780}
 					{@const y = 90 + (loc.y / 900) * 440}
 					<a href={loc.revealed ? '/expedition' : undefined} class="loc" class:locked={!loc.revealed}>
 						<circle cx={x} cy={y} r={loc.revealed ? 7 : 4} fill={loc.kind === 'SEALED_FAULT' ? '#d68b53' : '#77a99a'} fill-opacity={loc.revealed ? 0.9 : 0.3} />
@@ -206,6 +252,90 @@
 	}
 	.side {
 		display: none;
+	}
+	.regions {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 14px;
+		margin-bottom: 18px;
+	}
+	.region-card {
+		padding: 14px 16px;
+		display: grid;
+		gap: 8px;
+	}
+	.region-card.current {
+		border-color: rgba(214, 139, 83, 0.5);
+	}
+	.r-head {
+		display: flex;
+		justify-content: space-between;
+		font-size: 8px;
+		letter-spacing: 0.14em;
+		color: rgba(213, 201, 169, 0.4);
+	}
+	.r-status {
+		color: var(--mineral);
+	}
+	.region-card h3 {
+		font-size: 24px;
+		line-height: 1.1;
+	}
+	.region-card p {
+		margin: 0;
+		color: rgba(213, 201, 169, 0.45);
+	}
+	.r-actions {
+		margin-top: 4px;
+	}
+	.r-actions button {
+		font-size: 9px;
+		padding: 6px 10px;
+	}
+	.ecosystem {
+		padding: 14px 16px;
+		display: grid;
+		gap: 10px;
+		margin-bottom: 18px;
+	}
+	.species-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.species-chip {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		border: 1px solid var(--line);
+		padding: 5px 9px;
+		font-size: 11px;
+	}
+	.species-chip span:first-child {
+		font-size: 8px;
+		color: var(--amber);
+	}
+	.species-chip b {
+		font-family: var(--font-display);
+		font-size: 15px;
+		font-weight: 500;
+	}
+	.species-chip .pop {
+		font-size: 8px;
+		color: rgba(213, 201, 169, 0.45);
+	}
+	.eco-foot {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 20px;
+		font-size: 8px;
+		letter-spacing: 0.12em;
+		color: rgba(213, 201, 169, 0.35);
+	}
+	@media (max-width: 900px) {
+		.regions {
+			grid-template-columns: 1fr;
+		}
 	}
 	.card {
 		padding: 18px;

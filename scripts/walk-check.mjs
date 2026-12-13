@@ -1,0 +1,17 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
+await page.goto('http://localhost:5173', { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: /New Expedition/i }).first().click();
+await page.waitForTimeout(1800);
+const host = page.locator('.canvas-host');
+console.log('start x:', await host.getAttribute('data-player-x'));
+await page.keyboard.down('ArrowRight');
+await page.waitForTimeout(2000);
+await page.keyboard.up('ArrowRight');
+console.log('after 2s x:', await host.getAttribute('data-player-x'), 'camera:', await host.getAttribute('data-camera-x'));
+await page.waitForTimeout(900);
+console.log('nearby:', await host.getAttribute('data-nearby'));
+await page.screenshot({ path: '/tmp/genesis-shots/w04.png' });
+await browser.close();

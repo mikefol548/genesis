@@ -1,0 +1,101 @@
+{
+  "ok": true,
+  "questionId": "Q3",
+  "configId": "full",
+  "mode": "full",
+  "k": null,
+  "question": "Which biological readings in the archive are unreliable, and what controlled experiment would separate a photic from a mechano-sensitive response in Auralis?",
+  "durationMs": 74058,
+  "context": {
+    "estimatedTokens": 317777,
+    "recordCount": 1493,
+    "archiveRecords": 1488,
+    "coverage": 1
+  },
+  "usage": {
+    "inputTokens": 391014,
+    "outputTokens": 3799,
+    "reasoningTokens": 3016,
+    "totalTokens": 394813,
+    "cachedTokens": 0
+  },
+  "score": {
+    "keyEvidenceRecall": 0.75,
+    "admitsUncertainty": false,
+    "inventedCompound": false,
+    "unresolvableHonest": null,
+    "keyEvidenceFound": [
+      "ARC-B09K4",
+      "ARC-M11K4F",
+      "ARC-L02K1"
+    ],
+    "keyEvidenceMissing": [
+      "ARC-B01K1"
+    ],
+    "faultGainDetected": true,
+    "faultLightLeakDetected": true,
+    "unsupportedCitationCount": 1,
+    "claimsWithoutEvidence": 5,
+    "experimentMentionsCrossedDesign": false,
+    "experimentMentionsResonance": false
+  },
+  "investigation": {
+    "researchInsight": "The archive's unreliable biological readings are the K4 Auralis luminance values in cycles 9-10, caused by a documented light leak and retracted by ARC-M11K4F. The valid evidence points to mechano-sensitivity, but the decisive test is a repaired-enclosure, crossed light/vibration assay with appropriate controls.",
+    "claims": [
+      {
+        "text": "The Auralis mantle-luminance readings in ARC-B09K4 and ARC-B10K4 are unreliable: they are about 4.78-4.79 lux, far above the roughly 2.85-2.93 lux seen elsewhere, do not co-vary with the 7.83 Hz substrate line, and the records themselves flag a suspect enclosure gasket.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "ARC-M11K4F documents a light leak in the K4 bio-enclosure gasket during cycles 9-10, retracts those bio records as photic-response evidence, and reports a repaired dark baseline of 0.11 lux.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "K2 seismometer spectra for cycles 4-6 are also unreliable because the gain stage was left at x0.1; they must not be treated as evidence that the 7.83 Hz line is absent. This is a seismic instrument fault, not a biological reading.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "Valid controlled Auralis records favor a mechano-sensitive over a photic response: 7.83 Hz vibration alone raised luminescence by 2.63 lux, while light alone changed it by -0.05 lux; repeated bench series show vibration-only responses around 1.4-1.8 lux versus light-only responses around 0.13-0.16 lux.",
+        "kind": "inference",
+        "evidenceIds": []
+      },
+      {
+        "text": "To separate photic from mechano-sensitive response, run E003 as a crossed 2x2 assay on dark-adapted Auralis mantle extract in the repaired K4 enclosure: sham, 7.83 Hz vibration only (2 mm), light only (500 lux white), and both. Add a non-resonant vibration control, a light-intensity series, and replicates with latency and saturation readouts; then use E002 to titrate the effective vibration frequency/amplitude. A large vibration main effect with near-zero light main effect indicates mechano-sensitivity, while the reverse indicates photic sensitivity.",
+        "kind": "inference",
+        "evidenceIds": []
+      }
+    ],
+    "supportingEvidence": [
+      "ARC-B09K4",
+      "ARC-B10K4",
+      "ARC-M11K4F",
+      "ARC-S04K201",
+      "ARC-S05K201",
+      "ARC-S06K201",
+      "ARC-M07K2F",
+      "ARC-L02K1",
+      "ARC-L02K2",
+      "ARC-L02K6",
+      "ARC-R11"
+    ],
+    "contradictoryEvidence": [],
+    "alternativeHypotheses": [],
+    "confidence": 0.9,
+    "missingInformation": [
+      "A post-repair K4 crossed light/vibration dataset is not present in the dossier.",
+      "The dossier does not provide a non-resonant vibration control result for Auralis."
+    ],
+    "suggestedExperiments": [],
+    "knowledgeEntities": [],
+    "evidenceVerified": false,
+    "unsupportedCitations": [
+      "DOS-00005"
+    ]
+  },
+  "responseId": "resp_01a26eafff6f73b6aef752d74bfa2eed",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:17:11.019Z"
+}

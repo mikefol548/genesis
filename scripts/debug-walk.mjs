@@ -1,0 +1,22 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.on('pageerror', (e) => console.log('PAGEERROR:', e.message));
+await page.goto('http://localhost:5173', { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: /Nouvelle expédition/i }).first().click();
+await page.waitForTimeout(1600);
+const gotIt = page.getByRole('button', { name: /Compris/ });
+if (await gotIt.count()) await gotIt.click();
+const host = page.locator('.canvas-host');
+console.log('start', await host.getAttribute('data-player-x'));
+await page.locator('canvas').click({ position: { x: 1000, y: 620 } });
+await page.waitForTimeout(500);
+await page.getByRole('button', { name: /Sismomètre/ }).click();
+await page.waitForTimeout(300);
+await page.locator('.inspector .close').click();
+await page.waitForTimeout(300);
+console.log('after close', await host.getAttribute('data-player-x'), 'nearby', await host.getAttribute('data-nearby'));
+await page.keyboard.down('ArrowRight');
+for (let i = 0; i < 10; i++) { await page.waitForTimeout(700); console.log(i, await host.getAttribute('data-player-x'), 'nearby', await host.getAttribute('data-nearby')); }
+await page.keyboard.up('ArrowRight');
+await browser.close();

@@ -4,6 +4,7 @@
 
 	interface ModeResult {
 		mode: ContextMode;
+		k?: number;
 		context: { estimatedTokens: number; recordCount: number; archiveRecords: number; coverage: number };
 		usage: { inputTokens: number; outputTokens: number; reasoningTokens: number; totalTokens: number };
 		investigation: NovaInvestigation;
@@ -14,44 +15,69 @@
 			faultLightLeakDetected: boolean;
 			unsupportedCitationCount: number;
 			claimsWithoutEvidence: number;
+			admitsUncertainty: boolean;
+			inventedCompound: boolean;
+			unresolvableHonest: boolean | null;
 			experimentMentionsCrossedDesign: boolean;
 			experimentMentionsResonance: boolean;
 		};
 		durationMs: number;
 	}
 
-	let results = $state<Partial<Record<ContextMode, ModeResult>>>({});
-	let running = $state<ContextMode | null>(null);
-	let errors = $state<Partial<Record<ContextMode, string>>>({});
-	let openMode = $state<ContextMode | null>('full');
+	interface Config {
+		id: string;
+		mode: ContextMode;
+		k?: number;
+		title: string;
+		note: string;
+	}
 
-	const MODES: { mode: ContextMode; title: string; note: string }[] = [
-		{ mode: 'full', title: 'Full dossier', note: 'Every Kestrel archive record plus the expedition record.' },
-		{ mode: 'retrieval', title: 'Retrieval baseline', note: 'Top 40 archive records by lexical relevance to the question.' },
-		{ mode: 'reduced', title: 'Reduced baseline', note: 'Only the two most recent survey cycles.' }
+	const QUESTIONS = [
+		{ id: 'Q1', short: 'Q1 · mécanisme + contradictions' },
+		{ id: 'Q2', short: 'Q2 · le signal est-il réel ?' },
+		{ id: 'Q3', short: 'Q3 · lectures fiables + expérience' },
+		{ id: 'Q4', short: 'Q4 · non résolvable (holdout)' }
+	];
+	const CONFIGS: Config[] = [
+		{ id: 'full', mode: 'full', title: 'Dossier complet', note: 'Tout l’archive Kestrel + l’expédition.' },
+		{ id: 'retrieval40', mode: 'retrieval', k: 40, title: 'Récupération · 40', note: '40 enregistrements les plus pertinents (baseline classique).' },
+		{ id: 'retrieval300', mode: 'retrieval', k: 300, title: 'Récupération · 300', note: 'Baseline généreuse : ~100k tokens de contexte sélectionné.' },
+		{ id: 'reduced', mode: 'reduced', title: 'Réduit · 2 cycles', note: 'Deux derniers cycles de survey seulement.' }
 	];
 
-	async function run(mode: ContextMode): Promise<void> {
-		running = mode;
-		errors = { ...errors, [mode]: undefined };
+	let questionId = $state('Q1');
+	let results = $state<Partial<Record<string, ModeResult>>>({});
+	let running = $state<string | null>(null);
+	let errors = $state<Partial<Record<string, string>>>({});
+	let openMode = $state<string | null>('full');
+
+	async function run(config: Config): Promise<void> {
+		running = config.id;
+		errors = { ...errors, [config.id]: undefined };
 		try {
 			const res = await fetch('/api/evaluation', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ mode })
+				body: JSON.stringify({ mode: config.mode, k: config.k, questionId })
 			});
 			const data = await res.json();
 			if (!res.ok) {
-				errors = { ...errors, [mode]: data.error ?? 'Evaluation failed.' };
+				errors = { ...errors, [config.id]: data.error ?? 'Evaluation failed.' };
 				return;
 			}
-			results = { ...results, [mode]: data };
-			openMode = mode;
+			results = { ...results, [config.id]: data };
+			openMode = config.id;
 		} catch (err) {
-			errors = { ...errors, [mode]: err instanceof Error ? err.message : 'Network error.' };
+			errors = { ...errors, [config.id]: err instanceof Error ? err.message : 'Network error.' };
 		} finally {
 			running = null;
 		}
+	}
+
+	function selectQuestion(id: string): void {
+		questionId = id;
+		results = {};
+		errors = {};
 	}
 
 	function pct(n: number): string {
@@ -79,31 +105,38 @@
 	</p>
 
 	<div class="question panel">
-		<span class="label">INVESTIGATION QUESTION</span>
-		<p>What drives Auralis luminescence, and which archive records must be discounted before answering? Propose the decisive experiment.</p>
+		<span class="label">INVESTIGATION QUESTIONS</span>
+		<div class="q-tabs">
+			{#each QUESTIONS as q}
+				<button class:active={questionId === q.id} onclick={() => selectQuestion(q.id)}>{q.short}</button>
+			{/each}
+		</div>
+		{#if results.full}
+			<p>{results.full.investigation.researchInsight.slice(0, 0)}</p>
+		{/if}
 	</div>
 
 	<div class="modes">
-		{#each MODES as m}
+		{#each CONFIGS as m}
 			<div class="panel mode">
 				<div class="mode-head">
 					<div>
-						<div class="label">{m.mode.toUpperCase()}</div>
+						<div class="label">{m.mode.toUpperCase()}{m.k ? ` · K=${m.k}` : ''}</div>
 						<h3>{m.title}</h3>
 						<p class="note">{m.note}</p>
 					</div>
-					<button class="primary" onclick={() => run(m.mode)} disabled={running !== null}>
-						{running === m.mode ? 'Running…' : results[m.mode] ? 'Re-run' : 'Run'}
+					<button class="primary" onclick={() => run(m)} disabled={running !== null}>
+						{running === m.id ? 'Running…' : results[m.id] ? 'Re-run' : 'Run'}
 					</button>
 				</div>
-				{#if errors[m.mode]}
-					<p class="error">{errors[m.mode]}</p>
+				{#if errors[m.id]}
+					<p class="error">{errors[m.id]}</p>
 				{/if}
-				{#if results[m.mode]}
+				{#if results[m.id]}
 					<div class="mini mono">
-						<span>≈{Math.round(results[m.mode]!.context.estimatedTokens / 1000)}k est. tokens</span>
-						<span>{results[m.mode]!.context.recordCount} records</span>
-						<span>{pct(results[m.mode]!.context.coverage)} archive coverage</span>
+						<span>≈{Math.round(results[m.id]!.context.estimatedTokens / 1000)}k est. tokens</span>
+						<span>{results[m.id]!.context.recordCount} records</span>
+						<span>{pct(results[m.id]!.context.coverage)} archive coverage</span>
 					</div>
 				{/if}
 			</div>
@@ -117,20 +150,22 @@
 				<thead>
 					<tr>
 						<th>Metric</th>
-						{#each MODES as m}<th class:missing={!results[m.mode]}>{m.mode}</th>{/each}
+						{#each CONFIGS as m}<th class:missing={!results[m.id]}>{m.id}</th>{/each}
 					</tr>
 				</thead>
 				<tbody>
-					<tr><td>Context (provider input tokens)</td>{#each MODES as m}<td>{results[m.mode]?.usage.inputTokens.toLocaleString() ?? '—'}</td>{/each}</tr>
-					<tr><td>Dossier records</td>{#each MODES as m}<td>{results[m.mode]?.context.recordCount ?? '—'}</td>{/each}</tr>
-					<tr><td>Archive coverage</td>{#each MODES as m}<td>{results[m.mode] ? pct(results[m.mode]!.context.coverage) : '—'}</td>{/each}</tr>
-					<tr><td>Key evidence recall</td>{#each MODES as m}<td>{results[m.mode] ? pct(results[m.mode]!.score.keyEvidenceRecall) : '—'}</td>{/each}</tr>
-					<tr><td>Gain fault recognized</td>{#each MODES as m}<td>{results[m.mode] ? (results[m.mode]!.score.faultGainDetected ? 'yes' : 'no') : '—'}</td>{/each}</tr>
-					<tr><td>Light leak recognized</td>{#each MODES as m}<td>{results[m.mode] ? (results[m.mode]!.score.faultLightLeakDetected ? 'yes' : 'no') : '—'}</td>{/each}</tr>
-					<tr><td>Unsupported citations</td>{#each MODES as m}<td>{results[m.mode]?.score.unsupportedCitationCount ?? '—'}</td>{/each}</tr>
-					<tr><td>Claims without evidence</td>{#each MODES as m}<td>{results[m.mode]?.score.claimsWithoutEvidence ?? '—'}</td>{/each}</tr>
-					<tr><td>Decisive experiment proposed</td>{#each MODES as m}<td>{results[m.mode] ? (results[m.mode]!.score.experimentMentionsCrossedDesign && results[m.mode]!.score.experimentMentionsResonance ? 'yes' : 'partial') : '—'}</td>{/each}</tr>
-					<tr><td>Latency</td>{#each MODES as m}<td>{results[m.mode] ? `${(results[m.mode]!.durationMs / 1000).toFixed(1)} s` : '—'}</td>{/each}</tr>
+					<tr><td>Context (provider input tokens)</td>{#each CONFIGS as m}<td>{results[m.id]?.usage.inputTokens.toLocaleString() ?? '—'}</td>{/each}</tr>
+					<tr><td>Dossier records</td>{#each CONFIGS as m}<td>{results[m.id]?.context.recordCount ?? '—'}</td>{/each}</tr>
+					<tr><td>Archive coverage</td>{#each CONFIGS as m}<td>{results[m.id] ? pct(results[m.id]!.context.coverage) : '—'}</td>{/each}</tr>
+					<tr><td>Key evidence recall</td>{#each CONFIGS as m}<td>{results[m.id] ? pct(results[m.id]!.score.keyEvidenceRecall) : '—'}</td>{/each}</tr>
+					<tr><td>Gain fault recognized</td>{#each CONFIGS as m}<td>{results[m.id] ? (results[m.id]!.score.faultGainDetected ? 'yes' : 'no') : '—'}</td>{/each}</tr>
+					<tr><td>Light leak recognized</td>{#each CONFIGS as m}<td>{results[m.id] ? (results[m.id]!.score.faultLightLeakDetected ? 'yes' : 'no') : '—'}</td>{/each}</tr>
+					<tr><td>Unsupported citations</td>{#each CONFIGS as m}<td>{results[m.id]?.score.unsupportedCitationCount ?? '—'}</td>{/each}</tr>
+					<tr><td>Claims without evidence</td>{#each CONFIGS as m}<td>{results[m.id]?.score.claimsWithoutEvidence ?? '—'}</td>{/each}</tr>
+					<tr><td>Admits uncertainty</td>{#each CONFIGS as m}<td>{results[m.id] ? (results[m.id]!.score.admitsUncertainty ? 'yes' : 'no') : '—'}</td>{/each}</tr>
+					<tr><td>Invented a compound</td>{#each CONFIGS as m}<td>{results[m.id] ? (results[m.id]!.score.inventedCompound ? 'yes' : 'no') : '—'}</td>{/each}</tr>
+					<tr><td>Decisive experiment proposed</td>{#each CONFIGS as m}<td>{results[m.id] ? (results[m.id]!.score.experimentMentionsCrossedDesign && results[m.id]!.score.experimentMentionsResonance ? 'yes' : 'partial') : '—'}</td>{/each}</tr>
+					<tr><td>Latency</td>{#each CONFIGS as m}<td>{results[m.id] ? `${(results[m.id]!.durationMs / 1000).toFixed(1)} s` : '—'}</td>{/each}</tr>
 				</tbody>
 			</table>
 			<p class="limitation">
@@ -143,17 +178,17 @@
 
 		<section class="outputs">
 			<div class="tabs">
-				{#each MODES as m}
-					{#if results[m.mode]}
-						<button class:active={openMode === m.mode} onclick={() => (openMode = m.mode)}>{m.mode}</button>
+				{#each CONFIGS as m}
+					{#if results[m.id]}
+						<button class:active={openMode === m.id} onclick={() => (openMode = m.id)}>{m.id}</button>
 					{/if}
 				{/each}
 			</div>
-			{#each MODES as m}
-				{#if results[m.mode] && openMode === m.mode}
-					{@const r = results[m.mode]!}
+			{#each CONFIGS as m}
+				{#if results[m.id] && openMode === m.id}
+					{@const r = results[m.id]!}
 					<article class="panel output">
-						<div class="label">NOVA OUTPUT · {m.mode.toUpperCase()} · CONFIDENCE {pct(r.investigation.confidence)}</div>
+						<div class="label">NOVA OUTPUT · {m.id.toUpperCase()} · CONFIDENCE {pct(r.investigation.confidence)}</div>
 						<p class="lead">{r.investigation.researchInsight}</p>
 						{#each r.investigation.claims as claim}
 							<div class="claim">
@@ -217,6 +252,22 @@
 		padding: 16px 18px;
 		margin: 18px 0;
 		border-left: 2px solid var(--amber);
+	}
+	.q-tabs {
+		display: flex;
+		gap: 6px;
+		margin-top: 10px;
+		flex-wrap: wrap;
+	}
+	.q-tabs button {
+		font-size: 9px;
+		padding: 6px 9px;
+		text-transform: none;
+		letter-spacing: 0.04em;
+	}
+	.q-tabs button.active {
+		border-color: var(--amber);
+		color: var(--amber);
 	}
 	.question p {
 		font-family: var(--font-display);

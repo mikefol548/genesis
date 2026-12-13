@@ -226,7 +226,11 @@ export type DossierEventKind =
 	| 'unlock'
 	| 'archive-record'
 	| 'player-question'
-	| 'nova-insight';
+	| 'nova-insight'
+	| 'ecology'
+	| 'generation'
+	| 'invention'
+	| 'protocol';
 
 export interface DossierEvent {
 	id: string;

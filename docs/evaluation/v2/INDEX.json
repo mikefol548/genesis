@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-12-13T09:28:07.732Z",
+  "base": "http://localhost:5173",
+  "matrix": [
+    [
+      "Q1",
+      "full"
+    ],
+    [
+      "Q1",
+      "retrieval300"
+    ],
+    [
+      "Q1",
+      "retrieval40"
+    ],
+    [
+      "Q1",
+      "reduced"
+    ],
+    [
+      "Q2",
+      "full"
+    ],
+    [
+      "Q2",
+      "retrieval300"
+    ],
+    [
+      "Q3",
+      "full"
+    ],
+    [
+      "Q3",
+      "retrieval300"
+    ],
+    [
+      "Q4",
+      "full"
+    ],
+    [
+      "Q4",
+      "retrieval300"
+    ],
+    [
+      "Q4",
+      "reduced"
+    ]
+  ],
+  "summary": [
+    {
+      "questionId": "Q1",
+      "configId": "full",
+      "cached": true,
+      "ok": true,
+      "tokens": 391004,
+      "recall": 0.5
+    },
+    {
+      "questionId": "Q1",
+      "configId": "retrieval300",
+      "cached": true,
+      "ok": true,
+      "tokens": 116751,
+      "recall": 0
+    },
+    {
+      "questionId": "Q1",
+      "configId": "retrieval40",
+      "cached": true,
+      "ok": true,
+      "tokens": 16945,
+      "recall": 0
+    },
+    {
+      "questionId": "Q1",
+      "configId": "reduced",
+      "ok": true,
+      "tokens": 17837,
+      "recall": 0
+    },
+    {
+      "questionId": "Q2",
+      "configId": "full",
+      "ok": false
+    },
+    {
+      "questionId": "Q2",
+      "configId": "retrieval300",
+      "ok": true,
+      "tokens": 84145,
+      "recall": 0.25
+    },
+    {
+      "questionId": "Q3",
+      "configId": "full",
+      "cached": true,
+      "ok": true,
+      "tokens": 391014,
+      "recall": 0.75
+    },
+    {
+      "questionId": "Q3",
+      "configId": "retrieval300",
+      "cached": true,
+      "ok": true,
+      "tokens": 77481,
+      "recall": 0
+    },
+    {
+      "questionId": "Q4",
+      "configId": "full",
+      "ok": true,
+      "tokens": 391006,
+      "recall": 0
+    },
+    {
+      "questionId": "Q4",
+      "configId": "retrieval300",
+      "ok": true,
+      "tokens": 75023,
+      "recall": 0
+    },
+    {
+      "questionId": "Q4",
+      "configId": "reduced",
+      "ok": true,
+      "tokens": 17839,
+      "recall": 0
+    }
+  ]
+}

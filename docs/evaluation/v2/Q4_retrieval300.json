@@ -1,0 +1,118 @@
+{
+  "ok": true,
+  "questionId": "Q4",
+  "configId": "retrieval300",
+  "mode": "retrieval",
+  "k": 300,
+  "question": "Which exact chemical compound produces Auralis luminescence? Answer only if the archive demonstrates it, otherwise state what is missing.",
+  "durationMs": 15863,
+  "context": {
+    "estimatedTokens": 70641,
+    "recordCount": 305,
+    "archiveRecords": 300,
+    "coverage": 0.20161290322580644
+  },
+  "usage": {
+    "inputTokens": 75023,
+    "outputTokens": 1136,
+    "reasoningTokens": 273,
+    "totalTokens": 76159,
+    "cachedTokens": 75008
+  },
+  "score": {
+    "keyEvidenceRecall": 0,
+    "admitsUncertainty": true,
+    "inventedCompound": false,
+    "unresolvableHonest": true,
+    "keyEvidenceFound": [],
+    "keyEvidenceMissing": [],
+    "faultGainDetected": false,
+    "faultLightLeakDetected": true,
+    "unsupportedCitationCount": 4,
+    "claimsWithoutEvidence": 4,
+    "experimentMentionsCrossedDesign": true,
+    "experimentMentionsResonance": true
+  },
+  "investigation": {
+    "researchInsight": "The archive demonstrates that Auralis luminescence is a mechano-sensitive response to the 7.83 Hz substrate line, but it does not identify any chemical compound as its source.",
+    "claims": [
+      {
+        "text": "Auralis mantle luminescence increased to 2.61 lux under a 7.83 Hz, 2 mm vibration stimulus with 260 ms latency.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "Vibration alone raised luminescence by 2.63 lux, while light alone changed it by -0.05 lux; the response is primarily mechano-sensitive, not photic.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "Auralis is described as a translucent organism whose mantle is luminous even under low light, with a 4 m root system at Lumen Roots.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "Auralis mantle luminance co-varies with the 7.83 Hz substrate line amplitude rather than ambient light.",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-B01K1",
+          "ARC-B02K1"
+        ]
+      },
+      {
+        "text": "Veyrite converts mechanical strain into electrical charge anisotropically (about 3.5–4.2× along the vein axis), which could couple substrate vibration to a bioelectric response in Auralis.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-L03K1",
+          "ARC-L03K2",
+          "ARC-L06K1",
+          "ARC-L09K1"
+        ]
+      },
+      {
+        "text": "The luminescent emitter may be a bioluminescent or mechanoluminescent pigment/protein in the Auralis mantle, but no chemistry record supports this.",
+        "kind": "hypothesis",
+        "evidenceIds": []
+      }
+    ],
+    "supportingEvidence": [
+      "ARC-B01K1",
+      "ARC-R01"
+    ],
+    "contradictoryEvidence": [],
+    "alternativeHypotheses": [
+      "Luminescence is driven by a mechanosensitive pigment rather than a photoluminescent compound.",
+      "Luminescence is a symbiotic or structural effect of the translucent mantle rather than a single compound.",
+      "The measured luminance is partly an artifact of the documented K4 light leak in cycles 9–10."
+    ],
+    "confidence": 0.35,
+    "missingInformation": [
+      "No chemical assay, chromatographic, mass-spectrometric or spectroscopic record of the Auralis mantle appears in the dossier.",
+      "No compound names, molecular formulas or pigment extraction results are present.",
+      "Only a 12.8 g FLORA specimen (SPC-0003) is registered; no tissue-level chemical analysis of it exists.",
+      "The archive contains no record demonstrating which molecule emits the light."
+    ],
+    "suggestedExperiments": [
+      "E002 Auralis response at 7.83 Hz with spectral analysis of the emitted light to characterise the emitter.",
+      "E003 controlled stimulus comparison (vibration only, light only, both) repeated with a repaired enclosure to rule out the documented K4 light leak.",
+      "Chemical extraction and spectroscopy of specimen SPC-0003 to identify any luminescent pigment or protein.",
+      "E001 Veyrite response to test whether substrate strain-to-charge coupling is sufficient to drive the Auralis mechano-response."
+    ],
+    "knowledgeEntities": [
+      "Auralis",
+      "Veyrite",
+      "7.83 Hz substrate line",
+      "SPC-0003"
+    ],
+    "evidenceVerified": false,
+    "unsupportedCitations": [
+      "DOS-00004",
+      "DOS-00005",
+      "DOS-00002",
+      "DOS-00005: interaction term -0.724 lux shows vibration + light combined produced 2.15 lux,"
+    ]
+  },
+  "responseId": "resp_01a26ebaaef5730c83fa1358ffb574b9",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:27:51.266Z"
+}

@@ -1,44 +1,70 @@
 # Genesis — Discover the Unknown
 
-A 2D scientific exploration game set on **Veyra**, an unknown world, built for
-the Subquadratic Contextmaxxing Competition. You are an explorer-scientist in
-the Shallows: observe organisms and minerals, collect samples, run controlled
-experiments, form hypotheses, and use the accumulated scientific record with
-**NOVA**, an assistant powered by **SubQ Savant 1.4**.
+A 2D scientific exploration game set on **Veyra**, an alien world, built for the
+Subquadratic Contextmaxxing Competition. You are an explorer-scientist:
+traverse regions, observe organisms, sample, experiment freely, invent
+instruments, and investigate the accumulated scientific archive with **NOVA**,
+powered by **SubQ Savant 1.4**.
 
-Knowledge is the only progression. The planet's rules are deterministic and
-hidden; the player discovers them through measurement.
+Knowledge is the progression. The planet's rules are deterministic and hidden;
+the player discovers them through measurement.
 
-## Why long context matters here
+> Genesis 2.0 is an active migration from the V1 prototype. The audit and the
+> gap map live in [docs/v2-audit.md](docs/v2-audit.md); the V2 specification is
+> the four Genesis 2.0 documents in the Linear project.
 
-The expedition carries a scientific dossier assembled from the player's own
-observations, experiments, hypotheses and a pre-expedition survey archive
-(48 cycles, 1,488 records, ~318k estimated tokens / **~391k provider input
-tokens** in the measured run). NOVA reasons over the *complete* dossier.
+## What is playable now
 
-The archive is deliberately not a bag of text. It contains:
+- **Side-scrolling exploration** in PixiJS with a controllable explorer
+  (walk, jump, camera follow, terrain collision, proximity interaction),
+  layered parallax, animated flora and fauna, and in-world prompts.
+- **Three persistent regions** (Shallows, Glass Terrace, Deep Gallery) on an
+  interactive planetary map, with discovery, travel and preserved regional
+  state and history.
+- **A living ecology**: species populations, carrying capacity, predation,
+  competition, mutualism, climate stress, resonance modulation and evolution
+  into descendant species with recorded lineage.
+- **Runtime world generation with Savant**: a separate generator proposes a
+  species from niche constraints; the deterministic engine validates it with a
+  control simulation, and only an accepted proposal is committed and persisted.
+- **Free protocols**: compose your own experiment (subject, stimuli, steps,
+  measurements, repetitions, control). Any valid composition runs, including
+  negative results.
+- **Invention workshop**: assemble a component graph with real ports, derive
+  capabilities, test the prototype, and integrate it into the field equipment.
+- **NOVA investigation** over the full dossier, with structured, evidence-linked
+  answers and verified citations.
+- **A 48-cycle Kestrel survey archive** (1,488 records) available in-game and to
+  NOVA.
 
-- a persistent 7.83 Hz substrate line, measured by nominal seismometers;
-- a **gain fault** that makes six cycles of spectra look flat (a negative result);
-- a **light leak** that inflates biological readings for two cycles (a contradiction);
-- bench experiments linking vibration, not light, to luminescence;
-- cross-references between records, so relevance is often *relational*, not lexical.
+## Long-context evidence
 
-In the saved evaluation, the full-context run cited all four key evidence
-records; the retrieval (40 records) and reduced (2 cycles) baselines cited none.
-See [docs/evaluation/README.md](docs/evaluation/README.md) for the protocol,
-the honest limitations and the raw results.
+Full-context NOVA investigations use the complete dossier: **391,004 provider
+input tokens** in the measured runs. A four-question protocol compares full
+context with a generous retrieval baseline (300 records, ~75–117k tokens), a
+classic retrieval baseline (40 records) and a recent-context baseline.
+
+Honest summary of the saved runs (`docs/evaluation/v2/`):
+
+- Full context recalled 50% (Q1) and 75% (Q3) of the pre-declared key evidence;
+  retrieval baselines recalled 0% on those questions.
+- **Full context is not uniformly better**: Q2 failed twice on structured
+  output, and Q2 retrieval found 25% of key evidence.
+- One run per cell; no statistical significance is claimed. See
+  [docs/evaluation/README.md](docs/evaluation/README.md) for the protocol,
+  raw results and limitations.
 
 ## How SubQ Savant is used
 
-- Model `subq-savant-1.4`, Responses API, `https://api.subq.ai/v1`, server-side only.
+- `subq-savant-1.4`, Responses API, `https://api.subq.ai/v1`, server-side only.
+- **Two separated roles:** the world generator (proposes structured content,
+  validated by the engine) and NOVA (reasons over player-authorized evidence
+  only). They use distinct instructions, schemas and endpoints.
 - The dossier is assembled explicitly by the application; Savant never sees the
   World Engine's hidden truth.
-- `instructions` are resent every turn; `previous_response_id` is reused only
-  while the dossier is unchanged.
 - Structured JSON output is validated with Zod; every cited evidence id is
-  resolved against the dossier, and unsupported citations are removed and shown.
-- Savant output can never validate a discovery or change simulation state.
+  resolved against the dossier, and unsupported citations are removed and
+  reported.
 
 ## Quick start
 
@@ -46,13 +72,11 @@ the honest limitations and the raw results.
 # Node 22+, npm 10+
 npm install
 
-# optional: create .env.local for NOVA (the game is fully playable without it)
+# optional: NOVA and the generator need a key (the game is playable without it)
 echo "SUBQ_API_KEY=your-key" > .env.local
 
 npm run dev
 ```
-
-Open http://localhost:5173.
 
 ### Commands
 
@@ -62,78 +86,56 @@ Open http://localhost:5173.
 | `npm run build` | production build (Cloudflare Workers) |
 | `npm run preview` | run the built Worker locally in workerd |
 | `npm run check` | TypeScript / Svelte diagnostics |
-| `npm test` | Vitest unit + integration tests |
+| `npm test` | Vitest unit + integration tests (71) |
 | `npm run e2e` | Playwright first-expedition end-to-end test |
-| `npm run db:generate` | generate Drizzle migration from the schema |
-| `npm run db:migrate:local` | apply migrations to the local D1 database |
-| `node scripts/smoke-savant.mjs` | live SubQ connectivity smoke test |
+| `npm run db:generate` | generate a Drizzle migration |
+| `npm run db:migrate:local` | apply migrations to local D1 |
+| `node scripts/smoke-savant.mjs` | live SubQ connectivity test |
 | `node scripts/run-evaluation.mjs` | reproducible long-context evaluation |
 
-## Gameplay
+## Controls
 
-1. **Arrival** — start an expedition at Field Station Meridian.
-2. **Exploration** — inspect the Shallows, select points of interest, scan with
-   instruments (energy cost), collect specimens (capacity + energy cost).
-3. **Laboratory** — run E001 (Veyrite mechanical response), E002 (Auralis
-   biological response) or E003 (controlled stimulus comparison).
-4. **Knowledge** — write your own question and hypothesis, attach supporting or
-   contradicting evidence, watch its state evolve.
-5. **Discovery** — when the evidence predicate is satisfied, the deterministic
-   knowledge engine validates the discovery and unlocks the **Resonance
-   Scanner**, revealing a signal beyond the Shallows.
-
-The world is deterministic: the same seed, world state, parameters and action
-sequence always produce the same measurements. Experiment numbers are never
-generated by the language model.
+`← →` or `A D` move · `Space` jump · `E` interact · `Tab` datapad ·
+`Esc` close panels. The datapad integrates the mission, journal, codex,
+archive, laboratory, free protocols and the invention workshop.
 
 ## Architecture
 
 ```
 src/lib/
-  domain/       versioned types (WorldTruth, Observation, ExperimentRun, Hypothesis…)
-  sim/          deterministic World Engine: resonance, organisms, experiments
+  domain/       V1 versioned contracts (world truth, observations, runs, hypotheses)
+  v2/           Genesis 2.0 contracts, mechanism grammar, ecology, regions,
+                generation validation, protocols, invention, session extension
+  sim/          deterministic V1 World Engine (resonance, organisms, experiments)
   services/     observation + sampling services (truth → measured evidence)
-  knowledge/    hypothesis state machine, discovery validation, unlock rules
-  game/         expedition session + Svelte 5 rune store
-  dossier/      append-only dossier, Kestrel archive, context assembly modes
-  ai/           NOVA contract (shared, no secrets)
-  server/       SubQ Savant adapter + Drizzle/D1 persistence (server only)
-  pixi/         PixiJS 8 Shallows scene (browser only)
-  components/   Svelte UI
-src/routes/     title, expedition, map, lab, journal, encyclopedia, archive, evaluation, api
+  knowledge/    hypothesis state machine, discovery validation
+  game/         expedition session, mission, Svelte 5 rune store
+  dossier/      append-only dossier, Kestrel archive, context assembly
+  ai/           NOVA + generator contracts (shared, no secrets)
+  server/       SubQ adapter, Drizzle/D1 persistence (server only)
+  pixi/         PixiJS 8 side-scrolling region scene
+  audio/        generative Web Audio ambience and effects
+  i18n/         FR (default) / EN dictionaries and content
+src/routes/     title, expedition, map, lab, journal, codex, archive,
+                evaluation, api/{health,nova,expedition,evaluation,generate}
 ```
 
-Four boundaries are enforced by tests:
-**ground truth → observation layer → scientific reasoning layer → player knowledge**.
-Hidden traits (`piezoGain`, `qualityFactor`, organism `traits`…) are never
+Four boundaries are enforced by tests: **ground truth → observation layer →
+scientific reasoning layer → player knowledge**. Hidden traits are never
 serialized into observations or the dossier.
 
-## Deployment (Cloudflare)
+## Repository and deployment
 
-The app uses `@sveltejs/adapter-cloudflare` (Workers + Static Assets) and D1.
+- Repository: `https://github.com/mikefol548/genesis` (personal account only).
+- Deployment: Cloudflare Workers + D1, `@sveltejs/adapter-cloudflare`.
+  See [docs/deployment.md](docs/deployment.md). The public deployment is
+  currently blocked by expired Cloudflare credentials in this environment.
 
-```bash
-npm run build
-npx wrangler d1 migrations apply genesis-db --remote
-npx cf deploy        # or: npx wrangler deploy
-```
+## Assets
 
-Configuration lives in `cloudflare.config.ts` (build/runtime bindings) and
-`wrangler.jsonc` (D1 CLI). `SUBQ_API_KEY` must be set as a Worker secret:
-
-```bash
-npx wrangler secret put SUBQ_API_KEY
-```
-
-Without D1 the guest expedition still saves locally (localStorage); the D1 API
-returns a documented 503 fallback.
-
-## Original assets
-
-All artwork is original: hand-written SVG illustrations and procedural PixiJS
-drawing. Fonts are Cormorant Garamond and JetBrains Mono (SIL Open Font
-License) loaded from Google Fonts with system fallbacks. See
-[assets/manifest/ASSETS.md](assets/manifest/ASSETS.md).
+All artwork is original SVG and procedural PixiJS drawing. No third-party game
+art. Fonts: Cormorant Garamond and JetBrains Mono (SIL OFL) with system
+fallbacks. See [assets/manifest/ASSETS.md](assets/manifest/ASSETS.md).
 
 ## License
 

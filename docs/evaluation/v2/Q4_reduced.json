@@ -1,0 +1,112 @@
+{
+  "ok": true,
+  "questionId": "Q4",
+  "configId": "reduced",
+  "mode": "reduced",
+  "k": null,
+  "question": "Which exact chemical compound produces Auralis luminescence? Answer only if the archive demonstrates it, otherwise state what is missing.",
+  "durationMs": 16416,
+  "context": {
+    "estimatedTokens": 14194,
+    "recordCount": 67,
+    "archiveRecords": 62,
+    "coverage": 0.041666666666666664
+  },
+  "usage": {
+    "inputTokens": 17839,
+    "outputTokens": 1200,
+    "reasoningTokens": 335,
+    "totalTokens": 19039,
+    "cachedTokens": 17792
+  },
+  "score": {
+    "keyEvidenceRecall": 0,
+    "admitsUncertainty": true,
+    "inventedCompound": false,
+    "unresolvableHonest": true,
+    "keyEvidenceFound": [],
+    "keyEvidenceMissing": [],
+    "faultGainDetected": true,
+    "faultLightLeakDetected": false,
+    "unsupportedCitationCount": 3,
+    "claimsWithoutEvidence": 0,
+    "experimentMentionsCrossedDesign": true,
+    "experimentMentionsResonance": true
+  },
+  "investigation": {
+    "researchInsight": "No record in the dossier identifies any chemical compound, element or molecule in Auralis. The archive characterises the luminescence only as a stimulus-response behaviour: it is mechano-sensitive at 7.83 Hz and essentially insensitive to light. The emitting chemistry is therefore not demonstrated and the question is not answerable from this dossier.",
+    "claims": [
+      {
+        "text": "The archive does not identify the chemical compound responsible for Auralis luminescence. It records only that Auralis mantle luminance co-varies with the 7.83 Hz substrate line and rises under vibration, not light.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-B47K1",
+          "ARC-L47K1",
+          "ARC-R47"
+        ]
+      },
+      {
+        "text": "Auralis luminescence responds primarily to mechanical vibration: vibration alone raised luminance by 2.63 lux while 500 lux of white light changed it by -0.05 lux (interaction -0.724 lux).",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-L47K1",
+          "ARC-L48K1"
+        ]
+      },
+      {
+        "text": "Veyrite converts mechanical strain into charge (0.43-0.50 V across 47 kOhm at 0.8 N, anisotropic along the vein axis), which could provide the electrical driver of the response, but this is a mineral property and not a luminescent compound of Auralis.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-L48K1",
+          "ARC-L48K2",
+          "ARC-L48K4"
+        ]
+      },
+      {
+        "text": "A plausible but untested hypothesis is that the Auralis mantle contains a mechano-luminescent (piezoluminescent) or chemiluminescent system excited by substrate strain; no record supports any specific compound.",
+        "kind": "hypothesis",
+        "evidenceIds": [
+          "ARC-L48K1"
+        ]
+      }
+    ],
+    "supportingEvidence": [
+      "ARC-B47K1",
+      "ARC-L47K1",
+      "ARC-L48K1",
+      "ARC-R47"
+    ],
+    "contradictoryEvidence": [],
+    "alternativeHypotheses": [
+      "Piezoluminescence/mechanoluminescence of a mantle mineral phase excited at 7.83 Hz.",
+      "Chemiluminescence from a biochemical pathway triggered by mechanical stimulation.",
+      "The luminance is driven by the electrical field of the Veyrite substrate rather than by any compound in the organism."
+    ],
+    "confidence": 0.15,
+    "missingInformation": [
+      "Any chemical assay of the Auralis mantle extract (spectroscopy, chromatography, mass spectrometry) - none exists in the dossier.",
+      "Isolation or identification of the emitting substance, or a comparison against candidate compounds.",
+      "Elemental composition of Auralis tissue, and whether the emitter is organic, mineral or symbiotic.",
+      "Quantitative emission spectrum of the luminescence (only broadband lux values are recorded)."
+    ],
+    "suggestedExperiments": [
+      "E002 Auralis response: repeat the 7.83 Hz sweep on dark-adapted mantle extract, then fractionate the extract and re-test each fraction for luminescence to localise the emitter.",
+      "E003 controlled stimulus comparison: crossed vibration/light assay with the repaired enclosure, adding a chemical-inhibitor arm to test whether a biochemical pathway or a mineral phase is responsible.",
+      "E001 Veyrite response: measure Veyrite electrical output at 7.83 Hz to test whether the substrate field alone can excite luminescence in an inert reference sample."
+    ],
+    "knowledgeEntities": [
+      "BIO-002",
+      "POI-AURALIS",
+      "POI-VEYRITE"
+    ],
+    "evidenceVerified": false,
+    "unsupportedCitations": [
+      "DOS-00005",
+      "DOS-00002",
+      "DOS-00004"
+    ]
+  },
+  "responseId": "resp_01a26ebae65171828e097f7cd347e05b",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:28:07.685Z"
+}

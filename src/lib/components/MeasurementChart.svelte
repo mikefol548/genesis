@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { i18n } from '$lib/i18n/locale.svelte';
+
 	export interface ChartPoint {
 		x: number;
 		y: number;
@@ -35,7 +37,7 @@
 
 <div class="chart">
 	{#if points.length === 0}
-		<div class="empty mono">NO MEASUREMENTS YET · RUN AN EXPERIMENT</div>
+		<div class="empty mono">{i18n.current === 'fr' ? 'AUCUNE MESURE · LANCEZ UNE EXPÉRIENCE' : 'NO MEASUREMENTS YET · RUN AN EXPERIMENT'}</div>
 	{:else}
 		<svg viewBox={`0 0 ${W} ${height}`} role="img" aria-label={`${yLabel} by ${xLabel}`}>
 			<!-- grid -->

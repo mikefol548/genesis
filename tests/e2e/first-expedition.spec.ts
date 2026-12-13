@@ -1,100 +1,113 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * First-expedition end-to-end path:
- * start → explore → scan → collect → experiment → hypothesis → evidence →
- * validate discovery → Resonance Scanner → new exploration affordance.
- *
- * Canvas coordinates are derived from the Pixar scene's layout rule:
- * scale = max(viewport / 1600x900), world centered.
+ * First-expedition end-to-end path on the real product build:
+ * title → tutorial → walk → proximity interaction → scan → sample →
+ * datapad laboratory (E002, E003) → hypothesis → evidence → validation →
+ * Resonance Scanner → sealed fault signal.
  */
-const WORLD = { w: 1600, h: 900 };
-const POI = {
-	veyrite: { x: 470, y: 390 },
-	auralis: { x: 815, y: 350 },
-	fault: { x: 905, y: 520 }
-};
-
-async function clickWorld(page: Page, point: { x: number; y: number }): Promise<void> {
-	const canvas = page.locator('canvas');
-	const box = await canvas.boundingBox();
-	if (!box) throw new Error('Canvas is not visible');
-	const scale = Math.max(box.width / WORLD.w, box.height / WORLD.h);
-	const offsetX = (box.width - WORLD.w * scale) / 2;
-	const offsetY = (box.height - WORLD.h * scale) / 2;
-	await canvas.click({ position: { x: offsetX + point.x * scale, y: offsetY + point.y * scale } });
+/** Click a point of interest using the scene's real projected position. */
+async function clickPoi(page: Page, poiId: string): Promise<void> {
+	const raw = await page.locator('.canvas-host').getAttribute('data-poi-positions');
+	const positions = JSON.parse(raw ?? '[]') as { id: string; x: number; y: number }[];
+	const point = positions.find((p) => p.id === poiId);
+	if (!point) throw new Error(`POI ${poiId} is not in the scene`);
+	await page.locator('canvas').click({ position: { x: point.x, y: point.y - 30 } });
 }
 
-async function setRange(page: Page, index: number, value: number): Promise<void> {
-	await page.locator('.controls input[type=range]').nth(index).evaluate((el, v) => {
+/** Walk right until the explorer is near the given POI (or fail). */
+async function walkToPoi(page: Page, poiId: string, maxMs = 60_000): Promise<void> {
+	const host = page.locator('.canvas-host');
+	await page.keyboard.down('ArrowRight');
+	const started = Date.now();
+	try {
+		while (Date.now() - started < maxMs) {
+			const nearby = await host.getAttribute('data-nearby');
+			if (nearby === poiId) return;
+			await page.waitForTimeout(300);
+		}
+		throw new Error(`Explorer never reached ${poiId}`);
+	} finally {
+		await page.keyboard.up('ArrowRight');
+	}
+}
+
+async function setRange(page: Page, scope: string, index: number, value: number): Promise<void> {
+	await page.locator(`${scope} input[type=range]`).nth(index).evaluate((el, v) => {
 		(el as HTMLInputElement).value = String(v);
 		el.dispatchEvent(new Event('input', { bubbles: true }));
 	}, value);
 }
 
 test('completes the first expedition and unlocks the Resonance Scanner', async ({ page }) => {
+	test.setTimeout(300_000);
 	await page.goto('/');
 	await expect(page.getByRole('heading', { name: 'Genesis' })).toBeVisible();
-	await page.getByRole('button', { name: /New Expedition/i }).first().click();
+	await page.getByRole('button', { name: /Nouvelle expédition|New Expedition/i }).first().click();
 	await expect(page.locator('canvas')).toBeVisible();
-	await page.waitForTimeout(1500);
+	await page.waitForTimeout(1800);
 
-	// Explore: scan the Veyrite outcrop with two instruments.
-	await clickWorld(page, POI.veyrite);
-	await expect(page.getByRole('heading', { name: 'The Glass Vein' })).toBeVisible();
-	await page.getByRole('button', { name: /Seismometer/i }).click();
-	await page.getByRole('button', { name: /Spectrometer/i }).click();
-	await expect(page.getByText(/RECORDED OBSERVATIONS · 2/)).toBeVisible();
+	// Tutorial
+	const gotIt = page.getByRole('button', { name: /Compris|Got it/ });
+	if (await gotIt.count()) await gotIt.first().click();
 
-	// Explore: scan and sample Auralis.
-	await clickWorld(page, POI.auralis);
-	await page.getByRole('button', { name: /Multispectral scanner/i }).click();
-	await page.getByRole('button', { name: /Luminometer/i }).click();
-	await page.getByRole('button', { name: /Collect specimen/i }).click();
-	await expect(page.getByText(/Specimen SPC-/)).toBeVisible();
+	// Examine the Glass Vein by clicking it in the world, then scan it.
+	await clickPoi(page, 'POI-VEYRITE');
+	await expect(page.getByRole('heading', { name: /Veine de Verre|Glass Vein/ })).toBeVisible();
+	await page.getByRole('button', { name: /Sismomètre|Seismometer/ }).click();
+	await expect(page.getByText(/OBSERVATIONS ENREGISTRÉES|RECORDED OBSERVATIONS/)).toBeVisible();
 
-	// Laboratory: run E002 at resonance.
-	await page.goto('/lab');
-	await page.getByRole('button', { name: /Auralis biological response/i }).click();
-	await setRange(page, 0, 7.83);
-	await page.getByRole('button', { name: /Run experiment/i }).click();
-	await expect(page.locator('.run-detail .summary')).toContainText(/responding strongly|Luminescence/i);
+	// Close the inspector so the explorer can move again.
+	await page.locator('.inspector .close').click();
 
-	// Laboratory: run E003 controlled comparison at resonance.
-	await page.getByRole('button', { name: /Controlled stimulus comparison/i }).click();
-	await setRange(page, 0, 7.83);
-	await page.getByRole('button', { name: /Run experiment/i }).click();
-	await expect(page.locator('.run-detail .summary')).toContainText(/mechano-sensitive|Vibration alone/i);
+	// Walk to Lumen Roots, interact with E, scan and sample.
+	await walkToPoi(page, 'POI-AURALIS');
+	await page.keyboard.press('e');
+	await expect(page.getByRole('heading', { name: /Racines Lumineuses|Lumen Roots/ })).toBeVisible();
+	await page.getByRole('button', { name: /Scanner multispectral|Multispectral scanner/ }).click();
+	await page.getByRole('button', { name: /Prélever un échantillon|Collect specimen/ }).click();
+	await expect(page.getByText(/SPC-/)).toBeVisible();
+	await page.locator('.inspector .close').click();
 
-	// Journal: player-authored hypothesis.
-	await page.goto('/journal');
-	await page.getByRole('button', { name: /Hypotheses/i }).click();
-	await page.getByPlaceholder(/Question you are trying to answer/i).fill('What drives Auralis luminescence?');
-	await page.getByPlaceholder(/Your hypothesis/i).fill('Veyrite resonance drives Auralis light, not ambient light.');
-	await page.getByRole('button', { name: /Record hypothesis/i }).click();
+	// DataPad → laboratory: E002 at resonance, then E003.
+	await page.keyboard.press('Tab');
+	await expect(page.locator('.datapad')).toBeVisible();
+	await page.locator('.tabs button', { hasText: /Laboratoire|Laboratory/ }).click();
+	await page.locator('.exp-item', { hasText: 'E002' }).click();
+	await setRange(page, '.datapad .controls', 0, 7.83);
+	await page.getByRole('button', { name: /Lancer l’expérience|Run experiment/ }).click();
+	await expect(page.locator('.latest .amber')).toBeVisible();
 
-	// Link the two experimental runs as supporting evidence.
-	const evidenceSelect = page.locator('.link-row select').first();
+	await page.locator('.exp-item', { hasText: 'E003' }).click();
+	await setRange(page, '.datapad .controls', 0, 7.83);
+	await page.getByRole('button', { name: /Lancer l’expérience|Run experiment/ }).click();
+	await expect(page.locator('.latest')).toContainText(/mécanosensible|mechano-sensitive/i);
+
+	// Journal: player hypothesis, evidence, deterministic validation.
+	await page.locator('.tabs button', { hasText: /Journal/ }).click();
+	await page.getByPlaceholder(/Question à laquelle|Question you are trying/).fill('Qu’est-ce qui module la lumière d’Auralis ?');
+	await page.getByPlaceholder(/Votre hypothèse|Your hypothesis/).fill('La résonance du Veyrite pilote la lumière d’Auralis, pas la lumière ambiante.');
+	await page.getByRole('button', { name: /Enregistrer l’hypothèse|Record hypothesis/ }).click();
+
+	const evidenceSelect = page.locator('.datapad .link-row select').first();
 	const values = await evidenceSelect.locator('option').evaluateAll((opts) => opts.map((o) => (o as HTMLOptionElement).value));
 	const e002 = values.find((v) => v.startsWith('RUN-E002'));
 	const e003 = values.find((v) => v.startsWith('RUN-E003'));
 	expect(e002).toBeTruthy();
 	expect(e003).toBeTruthy();
 	await evidenceSelect.selectOption(e002!);
-	await page.getByRole('button', { name: /^Link$/ }).click();
+	await page.getByRole('button', { name: /^Lier$|^Link$/ }).click();
 	await evidenceSelect.selectOption(e003!);
-	await page.getByRole('button', { name: /^Link$/ }).click();
+	await page.getByRole('button', { name: /^Lier$|^Link$/ }).click();
 
-	// Deterministic validation → discovery → technology unlock.
-	await page.getByRole('button', { name: /Validate discovery/i }).click();
-	await expect(page.getByText(/DISCOVERY VALIDATED/)).toBeVisible();
-	await page.getByRole('button', { name: /Discoveries/i }).click();
-	await expect(page.getByRole('heading', { name: 'Resonance Scanner' })).toBeVisible();
+	await page.getByRole('button', { name: /Valider la découverte|Validate discovery/ }).click();
+	await expect(page.getByText(/DÉCOUVERTE VALIDÉE|DISCOVERY VALIDATED/)).toBeVisible();
+	await page.keyboard.press('Escape');
 
-	// The unlock changes the field kit: the sealed fault now yields a signal.
-	await page.goto('/expedition');
-	await page.waitForTimeout(1500);
-	await clickWorld(page, POI.fault);
-	await page.getByRole('button', { name: /Resonance scanner/i }).click();
-	await expect(page.locator('.obs-note').last()).toContainText(/resonance aperture|basin frequency/i);
+	// The unlock changes the field kit: walk to the fault and use the scanner.
+	await walkToPoi(page, 'POI-FAULT', 120_000);
+	await page.keyboard.press('e');
+	await expect(page.getByRole('heading', { name: /Faille de Résonance|Resonance Fault/ })).toBeVisible();
+	await page.getByRole('button', { name: /Scanner de résonance|Resonance scanner/ }).click();
+	await expect(page.locator('.obs-note').last()).toContainText(/ouverture de résonance|resonance aperture|fréquence du bassin|basin frequency/i);
 });

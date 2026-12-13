@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "questionId": "Q2",
+  "configId": "full",
+  "status": 502,
+  "error": "Invalid structured output after retry",
+  "recordedAt": "2026-12-13T09:26:28.882Z"
+}

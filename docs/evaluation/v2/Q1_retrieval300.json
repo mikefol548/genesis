@@ -1,0 +1,99 @@
+{
+  "ok": true,
+  "questionId": "Q1",
+  "configId": "retrieval300",
+  "mode": "retrieval",
+  "k": 300,
+  "question": "What drives Auralis luminescence, and which archive records must be discounted before answering? Propose the decisive experiment.",
+  "durationMs": 39965,
+  "context": {
+    "estimatedTokens": 84585,
+    "recordCount": 305,
+    "archiveRecords": 300,
+    "coverage": 0.20161290322580644
+  },
+  "usage": {
+    "inputTokens": 116751,
+    "outputTokens": 4618,
+    "reasoningTokens": 4114,
+    "totalTokens": 121369,
+    "cachedTokens": 0
+  },
+  "score": {
+    "keyEvidenceRecall": 0,
+    "admitsUncertainty": false,
+    "inventedCompound": false,
+    "unresolvableHonest": null,
+    "keyEvidenceFound": [],
+    "keyEvidenceMissing": [
+      "ARC-M07K2F",
+      "ARC-M11K4F",
+      "ARC-L02K1",
+      "ARC-S01K101"
+    ],
+    "faultGainDetected": true,
+    "faultLightLeakDetected": true,
+    "unsupportedCitationCount": 3,
+    "claimsWithoutEvidence": 2,
+    "experimentMentionsCrossedDesign": true,
+    "experimentMentionsResonance": false
+  },
+  "investigation": {
+    "researchInsight": "Auralis luminescence is best explained by mechano-sensitive resonance at the ~7.83 Hz substrate line, not by light. The K4 light-leak Auralis records must be discarded, and the K2 gain-fault window should not be used as seismic covariate evidence.",
+    "claims": [
+      {
+        "text": "Auralis luminescence is primarily mechano-sensitive at ~7.83 Hz.",
+        "kind": "inference",
+        "evidenceIds": []
+      },
+      {
+        "text": "Light alone does not excite Auralis luminescence in the controlled assay; it may weakly inhibit the vibration response.",
+        "kind": "inference",
+        "evidenceIds": []
+      },
+      {
+        "text": "Auralis may couple to the narrowband substrate resonance, possibly linked to the sealed fault margin.",
+        "kind": "hypothesis",
+        "evidenceIds": [
+          "ARC-R01"
+        ]
+      }
+    ],
+    "supportingEvidence": [
+      "ARC-E01K1",
+      "ARC-R01"
+    ],
+    "contradictoryEvidence": [
+      "ARC-B09K4",
+      "ARC-B10K4"
+    ],
+    "alternativeHypotheses": [
+      "Photic control of Auralis luminescence, which is contradicted by DOS-00005 and supported only by light-leak-contaminated ARC-B09K4 and ARC-B10K4."
+    ],
+    "confidence": 0.82,
+    "missingInformation": [
+      "No clean dose-response series across vibration frequency and amplitude is present in the dossier.",
+      "The source and coupling path of the 7.83 Hz substrate line are not resolved."
+    ],
+    "suggestedExperiments": [
+      "EXP-E003",
+      "EXP-E002"
+    ],
+    "knowledgeEntities": [
+      "Auralis",
+      "7.83 Hz substrate line",
+      "mechano-sensitive luminescence",
+      "light leak",
+      "seismometer gain fault"
+    ],
+    "evidenceVerified": false,
+    "unsupportedCitations": [
+      "DOS-00005",
+      "DOS-00004",
+      "DOS-00001"
+    ]
+  },
+  "responseId": "resp_01a26eab4317711589b6817391ec2db3",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:11:26.474Z"
+}

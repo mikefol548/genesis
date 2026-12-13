@@ -65,7 +65,7 @@ function nextSequence(session: GameSession): number {
 	return session.sequence + 1;
 }
 
-function dossierEvent(
+export function dossierEvent(
 	kind: DossierEventKind,
 	sequence: number,
 	at: number,
@@ -89,7 +89,7 @@ function dossierEvent(
 	};
 }
 
-function touched(session: GameSession, sequence: number, at: number, events: DossierEvent[]): GameSession {
+export function touched<T extends GameSession>(session: T, sequence: number, at: number, events: DossierEvent[]): T {
 	return {
 		...session,
 		sequence,
@@ -109,8 +109,8 @@ export interface ActionResult {
 }
 
 /** Scan a POI with a given instrument. */
-export function actionScan(session: GameSession, poiId: string, instrument: Parameters<typeof scanPoi>[2], at: number): ActionResult {
-	const poi = getPoi(poiId);
+export function actionScan(session: GameSession, poiId: string, instrument: Parameters<typeof scanPoi>[2], at: number, pois: PointOfInterest[] = SHALLOWS_POIS): ActionResult {
+	const poi = pois.find((p) => p.id === poiId);
 	if (!poi) return { session, ok: false, message: 'Unknown location.' };
 	if (session.inventory.energy < 2) return { session, ok: false, message: 'Equipment energy too low. Return to the station to recharge.' };
 	if (poi.requiresResonanceScanner && instrument !== 'RESONANCE_SCANNER' && poiId === 'POI-FAULT' && session.inventory.resonanceScanner) {
@@ -159,8 +159,8 @@ export function actionScan(session: GameSession, poiId: string, instrument: Para
 }
 
 /** Collect a specimen at a POI. */
-export function actionCollect(session: GameSession, poiId: string, at: number): ActionResult {
-	const poi = getPoi(poiId);
+export function actionCollect(session: GameSession, poiId: string, at: number, pois: PointOfInterest[] = SHALLOWS_POIS): ActionResult {
+	const poi = pois.find((p) => p.id === poiId);
 	if (!poi) return { session, ok: false, message: 'Unknown location.' };
 	if (poi.kind === 'STATION' || poi.kind === 'SEALED_FAULT') {
 		return { session, ok: false, message: 'Nothing collectable here.' };

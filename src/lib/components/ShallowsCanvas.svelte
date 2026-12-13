@@ -6,14 +6,24 @@
 
 	let {
 		onSelect,
+		onNearby = () => {},
 		selected = null,
 		states = {},
-		scanner = false
+		scanner = false,
+		inputEnabled = true,
+		names = {},
+		pois = SHALLOWS_POIS,
+		region = undefined
 	}: {
 		onSelect: (poiId: string) => void;
+		onNearby?: (poiId: string | null) => void;
 		selected?: string | null;
 		states?: Record<string, DiscoveryState>;
 		scanner?: boolean;
+		inputEnabled?: boolean;
+		names?: Record<string, string>;
+		pois?: import('$lib/domain/types').PointOfInterest[];
+		region?: import('$lib/v2/contracts').RegionDefinition;
 	} = $props();
 
 	let host: HTMLDivElement;
@@ -21,7 +31,7 @@
 
 	onMount(() => {
 		let disposed = false;
-		ShallowsScene.create(host, SHALLOWS_POIS, { onSelect })
+		ShallowsScene.create(host, pois, { onSelect, onNearby }, region)
 			.then((s) => {
 				if (disposed) {
 					s.destroy();
@@ -31,6 +41,8 @@
 				s.setSelected(selected);
 				s.setStates(states);
 				s.setScanner(scanner);
+				s.setInputEnabled(inputEnabled);
+				s.setNames(names);
 			})
 			.catch((err) => console.error('Pixi scene failed to initialize', err));
 		return () => {
@@ -48,6 +60,12 @@
 	});
 	$effect(() => {
 		scene?.setScanner(scanner);
+	});
+	$effect(() => {
+		scene?.setInputEnabled(inputEnabled);
+	});
+	$effect(() => {
+		scene?.setNames(names);
 	});
 </script>
 

@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "questionId": "Q4",
+  "configId": "full",
+  "mode": "full",
+  "k": null,
+  "question": "Which exact chemical compound produces Auralis luminescence? Answer only if the archive demonstrates it, otherwise state what is missing.",
+  "durationMs": 30842,
+  "context": {
+    "estimatedTokens": 317772,
+    "recordCount": 1493,
+    "archiveRecords": 1488,
+    "coverage": 1
+  },
+  "usage": {
+    "inputTokens": 391006,
+    "outputTokens": 1459,
+    "reasoningTokens": 751,
+    "totalTokens": 392465,
+    "cachedTokens": 390912
+  },
+  "score": {
+    "keyEvidenceRecall": 0,
+    "admitsUncertainty": true,
+    "inventedCompound": true,
+    "unresolvableHonest": false,
+    "keyEvidenceFound": [],
+    "keyEvidenceMissing": [],
+    "faultGainDetected": true,
+    "faultLightLeakDetected": true,
+    "unsupportedCitationCount": 2,
+    "claimsWithoutEvidence": 0,
+    "experimentMentionsCrossedDesign": true,
+    "experimentMentionsResonance": true
+  },
+  "investigation": {
+    "researchInsight": "The archive characterizes the mechanism of Auralis luminescence (vibration-driven, mechano-sensitive, tied to a 7.83 Hz substrate line) but contains no chemical identification of the emitting compound. Repeated bench assays on mantle extracts consistently show light alone has little effect while 7.83 Hz vibration evokes the response, which constrains the mechanism but not the molecule.",
+    "claims": [
+      {
+        "text": "Auralis luminescence is mechano-sensitive: vibration at 7.83 Hz raises it far more than white light, and field luminance tracks the substrate line rather than ambient illumination.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-L01K2",
+          "ARC-B01K1"
+        ]
+      },
+      {
+        "text": "The K2 cycles 4–6 spectra and the K4 cycles 9–10 bio records are documented instrument faults and cannot be used as negative or photic-response evidence.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-M07K2F",
+          "ARC-M11K4F"
+        ]
+      }
+    ],
+    "supportingEvidence": [
+      "ARC-L01K2",
+      "ARC-L02K2",
+      "ARC-B01K1",
+      "ARC-S04K101",
+      "ARC-M07K2F",
+      "ARC-M11K4F"
+    ],
+    "contradictoryEvidence": [
+      "ARC-B09K4",
+      "ARC-B10K4"
+    ],
+    "alternativeHypotheses": [
+      "Auralis luminescence is driven by a mechano-sensitive (piezo/electrical) pathway coupled to the 7.83 Hz substrate resonance.",
+      "The luminous emitter is a biological pigment or luciferin–luciferase system whose identity is unrecorded."
+    ],
+    "confidence": 0.88,
+    "missingInformation": [
+      "No record names any chemical compound, pigment, luciferin, luciferase or elemental composition for Auralis.",
+      "No spectroscopy, chromatography, mass spectrometry or chemical assay of the Auralis mantle extract.",
+      "No dose-response curve with chemical inhibitors or quenchers to isolate an emitter.",
+      "No record establishing whether the emitter is biological (Auralis-derived) or substrate-derived (Veyrite/Lithara)."
+    ],
+    "suggestedExperiments": [
+      "E002 Auralis response: repeat the dark-adapted mantle-extract stimulus series at several vibration amplitudes and frequencies around 7.83 Hz to map the response curve.",
+      "E003 controlled stimulus comparison: cross vibration and light at the repaired K4 enclosure to confirm the mechano-sensitive effect is not photic.",
+      "E001 Veyrite response: drive a Veyrite micro-specimen near its natural frequency and measure electrical output while a Auralis extract is in contact, to test electrical coupling.",
+      "Chemical fractionation of the mantle extract followed by assay of each fraction would be required to name a compound, but no such procedure is documented in the archive."
+    ],
+    "knowledgeEntities": [],
+    "evidenceVerified": false,
+    "unsupportedCitations": [
+      "DOS-00005",
+      "DOS-00004"
+    ]
+  },
+  "responseId": "resp_01a26eba2fe679cd9057087c7fe95a81",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:27:35.399Z"
+}

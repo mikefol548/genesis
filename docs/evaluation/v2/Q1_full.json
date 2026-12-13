@@ -1,0 +1,134 @@
+{
+  "ok": true,
+  "questionId": "Q1",
+  "configId": "full",
+  "mode": "full",
+  "k": null,
+  "question": "What drives Auralis luminescence, and which archive records must be discounted before answering? Propose the decisive experiment.",
+  "durationMs": 66319,
+  "context": {
+    "estimatedTokens": 317770,
+    "recordCount": 1493,
+    "archiveRecords": 1488,
+    "coverage": 1
+  },
+  "usage": {
+    "inputTokens": 391004,
+    "outputTokens": 4274,
+    "reasoningTokens": 3055,
+    "totalTokens": 395278,
+    "cachedTokens": 0
+  },
+  "score": {
+    "keyEvidenceRecall": 0.5,
+    "admitsUncertainty": false,
+    "inventedCompound": false,
+    "unresolvableHonest": null,
+    "keyEvidenceFound": [
+      "ARC-L02K1",
+      "ARC-S01K101"
+    ],
+    "keyEvidenceMissing": [
+      "ARC-M07K2F",
+      "ARC-M11K4F"
+    ],
+    "faultGainDetected": false,
+    "faultLightLeakDetected": true,
+    "unsupportedCitationCount": 2,
+    "claimsWithoutEvidence": 0,
+    "experimentMentionsCrossedDesign": true,
+    "experimentMentionsResonance": true
+  },
+  "investigation": {
+    "researchInsight": "The decisive discriminator is modality plus frequency specificity: after repairing the K4 enclosure, cross light-only, 7.83 Hz vibration-only, off-resonance vibration, and combined stimuli while measuring Auralis luminescence, latency, saturation, substrate amplitude, and Veyrite piezoelectric output.",
+    "claims": [
+      {
+        "text": "In EXP-E003 (DOS-00005), vibration alone raised luminescence by 2.63 lux, while light alone changed it by -0.05 lux; the interaction was -0.724 lux. In EXP-E002 (DOS-00004), 7.83 Hz vibration at 2 mm amplitude produced 2.61 lux with 260 ms latency. Dark-adapted mantle extracts repeatedly show a much larger response to 7.83 Hz vibration than to 500 lux white light, e.g. ARC-L02K1: 1.54 lux vs 0.151 lux.",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-L02K1"
+        ]
+      },
+      {
+        "text": "Field biological surveys report Auralis mantle luminance around 2.8-2.9 lux and note that it tracks the 7.83 Hz substrate line rather than ambient light; seismic logs at multiple stations show a coherent 7.83 Hz line, e.g. ARC-S01K101 amplitude 28.61 µm at 7.83 Hz.",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-B01K1",
+          "ARC-S01K101"
+        ]
+      },
+      {
+        "text": "Veyrite micro-specimens convert static load into voltage, e.g. ARC-L03K1: 0.43 V across a 47 kΩ shunt at 0.8 N, with strong anisotropy along the vein axis. Lithara biofilm lowers substrate impedance and is interpreted as raising coupling (ARC-L01K1).",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-L03K1",
+          "ARC-L01K1"
+        ]
+      },
+      {
+        "text": "Auralis luminescence is primarily mechano-sensitive and is driven by the 7.83 Hz substrate vibration/resonance, not by ambient light. Light alone is weak or slightly negative in the crossed assay. The negative interaction in EXP-E003 suggests the two pathways are not additive and may share saturation or inhibition.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-L02K1",
+          "ARC-B01K1"
+        ]
+      },
+      {
+        "text": "The substrate line is tide-modulated; Veyrite piezoelectric coupling may mediate the response, with Lithara biofilm modifying coupling. The geological vs biological origin of the line remains unresolved.",
+        "kind": "hypothesis",
+        "evidenceIds": [
+          "ARC-S01K101",
+          "ARC-L03K1",
+          "ARC-L01K1"
+        ]
+      }
+    ],
+    "supportingEvidence": [
+      "ARC-S01K101",
+      "ARC-B01K1",
+      "ARC-L02K1",
+      "ARC-L03K1",
+      "ARC-L01K1"
+    ],
+    "contradictoryEvidence": [
+      "ARC-S04K201",
+      "ARC-S05K201",
+      "ARC-S06K201",
+      "ARC-B09K4",
+      "ARC-B10K4"
+    ],
+    "alternativeHypotheses": [
+      "HYPOTHESIS: Auralis senses mechanical vibration at the 7.83 Hz substrate resonance directly; light is not a primary driver.",
+      "HYPOTHESIS: Veyrite piezoelectric coupling converts substrate strain into charge that Auralis senses; Lithara biofilm modulates that coupling.",
+      "HYPOTHESIS: The 7.83 Hz line is geological or coupled from a deeper resonator at the sealed fault margin; this is not directly measured in the dossier."
+    ],
+    "confidence": 0.82,
+    "missingInformation": [
+      "No direct measurement of the sealed fault margin or any deeper resonator is present in the dossier.",
+      "There is no full frequency-response curve for Auralis; E003 in the dossier uses a single 7.83 Hz vibration condition.",
+      "The origin of the persistent 7.83 Hz line (geological, biological, or deeper-resonator coupling) is not resolved."
+    ],
+    "suggestedExperiments": [
+      "E003 controlled stimulus comparison at K4 with the repaired enclosure: dark-adapted Auralis; conditions none, 7.83 Hz vibration at 2 mm, off-resonance vibration at matched amplitude, 500 lux light only, and both; replicate n≥12; measure luminescence, latency, saturation, substrate amplitude, and Veyrite voltage.",
+      "E001 Veyrite response: measure piezoelectric voltage vs strain amplitude and frequency around 7.83 Hz, with and without Lithara biofilm.",
+      "E002 Auralis response: repeat the 7.83 Hz vibration dose-response and light-only control, including a sham vibration arm, to test saturation and latency."
+    ],
+    "knowledgeEntities": [
+      "BIO-002",
+      "BIO-001",
+      "POI-AURALIS",
+      "POI-VEYRITE",
+      "EXP-E001",
+      "EXP-E002",
+      "EXP-E003"
+    ],
+    "evidenceVerified": false,
+    "unsupportedCitations": [
+      "DOS-00005",
+      "DOS-00004"
+    ]
+  },
+  "responseId": "resp_01a26eaa470773e89ec2e5f545ce9334",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:10:46.506Z"
+}

@@ -2,117 +2,199 @@
 	import { onMount } from 'svelte';
 	import ShallowsCanvas from '$lib/components/ShallowsCanvas.svelte';
 	import NovaPanel from '$lib/components/NovaPanel.svelte';
+	import MissionTracker from '$lib/components/MissionTracker.svelte';
+	import Tutorial from '$lib/components/Tutorial.svelte';
+	import DataPad from '$lib/components/DataPad.svelte';
+	import AudioControls from '$lib/components/AudioControls.svelte';
+	import { audio } from '$lib/audio/engine';
 	import { game } from '$lib/game/store.svelte';
-	import { instrumentsFor, INSTRUMENT_LABELS } from '$lib/services/observations';
+	import { computeMission } from '$lib/game/mission';
+	import { instrumentsFor } from '$lib/services/observations';
+	import { i18n } from '$lib/i18n/locale.svelte';
+	import { instrumentLabel, poiDescription, poiHint, poiName } from '$lib/i18n/content';
+	import { SHALLOWS_POIS } from '$lib/sim/world';
+	import { currentRegion, currentRegionState, regionPois } from '$lib/v2/regions';
 	import type { Instrument } from '$lib/domain/types';
 
+	let nearbyId = $state<string | null>(null);
+	let datapadOpen = $state(false);
+	let datapadTab = $state<'mission' | 'journal' | 'codex' | 'archive' | 'lab' | 'workshop'>('mission');
+	let tutorialOpen = $state(false);
+
 	onMount(() => {
+		i18n.init();
 		game.init();
+		if (typeof localStorage !== 'undefined' && !localStorage.getItem('genesis.tutorial.v1')) {
+			tutorialOpen = true;
+		}
+		const unlock = () => {
+			audio.start();
+			const biome = game.session?.v2?.worldRegions
+				? (game.session.v2.worldRegions.regions.find((r) => r.id === game.session?.v2?.worldRegions.currentRegionId)?.biome ?? 'SHALLOWS')
+				: 'SHALLOWS';
+			audio.setRegion(biome);
+			window.removeEventListener('pointerdown', unlock);
+			window.removeEventListener('keydown', unlock);
+		};
+		window.addEventListener('pointerdown', unlock);
+		window.addEventListener('keydown', unlock);
 	});
 
 	const poi = $derived(game.poi);
 	const session = $derived(game.session);
-	const instruments = $derived(
-		poi && session ? instrumentsFor(poi, session.inventory.resonanceScanner) : []
-	);
+	const mission = $derived(computeMission(session));
+	const region = $derived(session?.v2?.worldRegions ? currentRegion(session.v2.worldRegions) : undefined);
+	const regionState = $derived(session?.v2?.worldRegions ? currentRegionState(session.v2.worldRegions) : undefined);
+	const poiList = $derived(region && regionState ? regionPois(region, regionState) : SHALLOWS_POIS);
+	const nearbyPoi = $derived(nearbyId ? poiList.find((p) => p.id === nearbyId) : undefined);
+	$effect(() => {
+		game.pois = poiList;
+	});
+	const instruments = $derived(poi && session ? instrumentsFor(poi, session.inventory.resonanceScanner) : []);
 	const poiObservations = $derived(
 		poi && session ? session.observations.filter((o) => o.locationId === poi.id) : []
 	);
-	const state = $derived(poi && session ? (session.poiStates[poi.id] ?? 'undiscovered') : 'undiscovered');
+	const poiState = $derived(poi && session ? (session.poiStates[poi.id] ?? 'undiscovered') : 'undiscovered');
+	const overlayOpen = $derived(datapadOpen || game.novaOpen || poi !== undefined);
 
 	function scan(instrument: Instrument): void {
 		if (poi) game.scan(poi.id, instrument);
 	}
+
+	function openDatapad(tab: typeof datapadTab = 'mission'): void {
+		datapadTab = tab;
+		datapadOpen = true;
+	}
+
+	function closeTutorial(): void {
+		tutorialOpen = false;
+		localStorage.setItem('genesis.tutorial.v1', '1');
+	}
+
+	function onWindowKeydown(e: KeyboardEvent): void {
+		const target = e.target as HTMLElement | null;
+		const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+		if (e.key === 'Tab' && !typing) {
+			e.preventDefault();
+			datapadOpen = !datapadOpen;
+		}
+		if (e.key === 'Escape') {
+			datapadOpen = false;
+			game.novaOpen = false;
+			game.select(null);
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>The Shallows · Genesis</title>
+	<title>{i18n.t('nav.expedition')} · Genesis</title>
 </svelte:head>
+<svelte:window onkeydown={onWindowKeydown} />
 
 {#if !session}
 	<div class="empty">
-		<p class="mono muted">NO ACTIVE EXPEDITION</p>
-		<a href="/"><button class="primary">Return to the title screen</button></a>
+		<p class="mono muted">{i18n.t('datapad.noSession')}</p>
+		<a href="/"><button class="primary">{i18n.t('settings.back')}</button></a>
 	</div>
 {:else}
 	<div class="game">
-		<ShallowsCanvas
-			onSelect={(id) => game.select(game.selectedPoi === id ? null : id)}
-			selected={game.selectedPoi}
-			states={session.poiStates}
-			scanner={session.inventory.resonanceScanner}
-		/>
+		{#key region?.id ?? 'shallows'}
+			<ShallowsCanvas
+				onSelect={(id) => game.select(game.selectedPoi === id ? null : id)}
+				onNearby={(id) => (nearbyId = id)}
+				selected={game.selectedPoi}
+				states={session.poiStates}
+				scanner={session.inventory.resonanceScanner}
+				inputEnabled={!overlayOpen}
+				names={Object.fromEntries(poiList.map((p) => [p.id, poiName(p, i18n.current)]))}
+				pois={poiList}
+				region={region}
+			/>
+		{/key}
 
 		<header class="hud-top">
 			<div class="hud-left">
 				<a class="brand" href="/">GENESIS</a>
 				<span class="sep">/</span>
-				<span class="mono exp">THE RESONANT BASIN</span>
+				<span class="mono exp">{region?.name.toUpperCase() ?? i18n.t('hud.site')}</span>
 			</div>
 			<div class="hud-right">
 				<div class="meter">
-					<span class="label">ENERGY</span>
+					<span class="label">{i18n.t('hud.energy')}</span>
 					<div class="bar"><span style={`width:${session.inventory.energy}%`}></span></div>
 					<span class="mono val">{session.inventory.energy}%</span>
 				</div>
 				<div class="meter">
-					<span class="label">SAMPLES</span>
+					<span class="label">{i18n.t('hud.samples')}</span>
 					<div class="bar amber"><span style={`width:${(session.inventory.specimenIds.length / session.inventory.capacity) * 100}%`}></span></div>
 					<span class="mono val">{session.inventory.specimenIds.length}/{session.inventory.capacity}</span>
 				</div>
 				<nav class="nav">
-					<a href="/map">Map</a>
-					<a href="/lab">Laboratory</a>
-					<a href="/journal">Journal</a>
-					<a href="/encyclopedia">Codex</a>
-					<button class="nova-btn" onclick={() => (game.novaOpen = true)}>NOVA</button>
+					<a href="/map">{i18n.t('nav.map')}</a>
+					<AudioControls />
+					<button class="datapad-btn" onclick={() => openDatapad()}>{i18n.t('datapad.title')} <span class="key mono">Tab</span></button>
+					<button class="nova-btn" onclick={() => (game.novaOpen = true)}>{i18n.t('nav.nova')}</button>
 				</nav>
 			</div>
 		</header>
 
+		<MissionTracker mission={mission} onopen={() => openDatapad('mission')} />
+
 		<div class="scene-caption">
-			<div class="label">THE SHALLOWS · SITE 01</div>
-			<div class="caption-line">Tide {Math.round(session.world.environment.tidePhase * 100)}% · {session.world.environment.temperatureC.toFixed(1)} °C · {session.world.environment.pressureBar.toFixed(2)} bar</div>
+			<div class="label">{region?.name.toUpperCase() ?? i18n.t('hud.site')}</div>
+			<div class="caption-line">
+				{i18n.t('hud.tide')} {Math.round(session.world.environment.tidePhase * 100)}% · {session.world.environment.temperatureC.toFixed(1)} °C · {session.world.environment.pressureBar.toFixed(2)} bar
+			</div>
 			{#if session.inventory.resonanceScanner}
-				<div class="caption-line amber">RESONANCE SCANNER ONLINE</div>
+				<div class="caption-line amber">{i18n.t('hud.scannerOnline')}</div>
 			{/if}
+			<div class="caption-line hint">{i18n.t('prompt.move')}</div>
 		</div>
+
+		{#if nearbyPoi && !poi}
+			<button class="interact" onclick={() => game.select(nearbyPoi.id)}>
+				<span class="keycap mono">E</span>
+				<span>{i18n.t('prompt.interact')} · {poiName(nearbyPoi, i18n.current)}</span>
+			</button>
+		{/if}
 
 		{#if poi}
 			<aside class="panel inspector">
 				<div class="insp-head">
 					<div>
-						<div class="label">{state === 'undiscovered' ? 'UNIDENTIFIED SIGNAL' : poi.kind}</div>
-						<h2>{poi.name}</h2>
+						<div class="label">{poiState === 'undiscovered' ? i18n.t('poi.unidentified') : poi.kind}</div>
+						<h2>{poiName(poi, i18n.current)}</h2>
 					</div>
-					<button class="close" onclick={() => game.select(null)} aria-label="Close">×</button>
+					<button class="close" onclick={() => game.select(null)} aria-label="Fermer">×</button>
 				</div>
-				<p class="desc">{state === 'undiscovered' ? 'An unclassified reading in the Shallows. Use an instrument to observe it.' : poi.description}</p>
-				{#if state !== 'undiscovered'}
-					<p class="hint mono">{poi.observedHint}</p>
+				<p class="desc">{poiState === 'undiscovered' ? i18n.t('poi.unidentifiedDesc') : poiDescription(poi, i18n.current)}</p>
+				{#if poiState !== 'undiscovered'}
+					<p class="hint mono">{poiHint(poi, i18n.current)}</p>
 				{/if}
 
 				<div class="instruments">
-					<div class="label">INSTRUMENTS</div>
+					<div class="label">{i18n.t('instruments.title')}</div>
 					{#each instruments as instrument}
 						<button onclick={() => scan(instrument)} disabled={session.inventory.energy < 2}>
-							{INSTRUMENT_LABELS[instrument]}
-							<span class="cost mono">−2 E</span>
+							{instrumentLabel(instrument, i18n.current)}
+							<span class="cost mono">{i18n.t('instruments.cost')}</span>
 						</button>
 					{/each}
 					{#if poi.kind === 'STATION'}
-						<button class="primary" onclick={() => game.recharge()}>Recharge equipment</button>
+						<button class="primary" onclick={() => game.recharge()}>{i18n.t('instruments.recharge')}</button>
 					{:else if poi.kind !== 'SEALED_FAULT'}
-						<button onclick={() => game.collect(poi.id)}>Collect specimen <span class="cost mono">−8 E</span></button>
+						<button onclick={() => game.collect(poi.id)}>
+							{i18n.t('instruments.collect')} <span class="cost mono">{i18n.t('instruments.collectCost')}</span>
+						</button>
 					{/if}
 				</div>
 
 				{#if poiObservations.length}
 					<div class="obs">
-						<div class="label">RECORDED OBSERVATIONS · {poiObservations.length}</div>
+						<div class="label">{i18n.t('observations.recorded')} · {poiObservations.length}</div>
 						{#each poiObservations.slice(-3).reverse() as observation}
 							<div class="obs-item">
-								<span class="mono obs-id">{observation.id} · {observation.instrument}</span>
+								<span class="mono obs-id">{observation.id} · {instrumentLabel(observation.instrument, i18n.current)}</span>
 								<span class="obs-note">{observation.notes}</span>
 								<div class="obs-measures">
 									{#each observation.measurements as m}
@@ -126,10 +208,14 @@
 			</aside>
 		{/if}
 
-		<div class="compass mono">N ↑ · BASIN BEARING 137°</div>
+		<div class="compass mono">{i18n.t('hud.bearing')}</div>
 	</div>
 
+	<DataPad bind:open={datapadOpen} bind:tab={datapadTab} />
 	<NovaPanel bind:open={game.novaOpen} />
+	{#if tutorialOpen}
+		<Tutorial onclose={closeTutorial} />
+	{/if}
 {/if}
 
 <style>
@@ -158,6 +244,7 @@
 		padding: 16px 26px;
 		background: linear-gradient(180deg, rgba(10, 18, 24, 0.92), rgba(10, 18, 24, 0));
 		pointer-events: none;
+		z-index: 10;
 	}
 	.hud-top :global(a),
 	.hud-top button {
@@ -217,7 +304,7 @@
 	.nav {
 		display: flex;
 		align-items: center;
-		gap: 16px;
+		gap: 14px;
 		font-family: var(--font-mono);
 		font-size: 10px;
 		letter-spacing: 0.16em;
@@ -228,6 +315,16 @@
 	}
 	.nav a:hover {
 		color: var(--parchment);
+	}
+	.datapad-btn {
+		padding: 7px 12px;
+		border-color: var(--mineral);
+		color: var(--mineral);
+	}
+	.key {
+		font-size: 8px;
+		opacity: 0.5;
+		margin-left: 4px;
 	}
 	.nova-btn {
 		padding: 7px 12px;
@@ -241,12 +338,38 @@
 		display: grid;
 		gap: 4px;
 		pointer-events: none;
+		z-index: 5;
 	}
 	.caption-line {
 		font-family: var(--font-mono);
 		font-size: 10px;
 		letter-spacing: 0.1em;
 		color: rgba(213, 201, 169, 0.5);
+	}
+	.caption-line.hint {
+		color: rgba(213, 201, 169, 0.3);
+		margin-top: 6px;
+	}
+	.interact {
+		position: absolute;
+		left: 50%;
+		bottom: 96px;
+		transform: translateX(-50%);
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 16px;
+		background: rgba(10, 19, 24, 0.9);
+		border-color: var(--line-strong);
+		text-transform: none;
+		letter-spacing: 0.06em;
+		font-size: 12px;
+		z-index: 6;
+	}
+	.keycap {
+		border: 1px solid var(--parchment);
+		padding: 1px 7px;
+		font-size: 10px;
 	}
 	.inspector {
 		position: absolute;
@@ -257,6 +380,7 @@
 		overflow-y: auto;
 		padding: 20px;
 		background: rgba(12, 22, 28, 0.94);
+		z-index: 20;
 	}
 	.insp-head {
 		display: flex;
@@ -383,6 +507,9 @@
 		.scene-caption,
 		.compass {
 			display: none;
+		}
+		.interact {
+			bottom: 20px;
 		}
 	}
 </style>

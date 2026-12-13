@@ -1,0 +1,65 @@
+{
+  "ok": true,
+  "questionId": "Q3",
+  "configId": "retrieval300",
+  "mode": "retrieval",
+  "k": 300,
+  "question": "Which biological readings in the archive are unreliable, and what controlled experiment would separate a photic from a mechano-sensitive response in Auralis?",
+  "durationMs": 14922,
+  "context": {
+    "estimatedTokens": 67903,
+    "recordCount": 305,
+    "archiveRecords": 300,
+    "coverage": 0.20161290322580644
+  },
+  "usage": {
+    "inputTokens": 77481,
+    "outputTokens": 1602,
+    "reasoningTokens": 1381,
+    "totalTokens": 79083,
+    "cachedTokens": 0
+  },
+  "score": {
+    "keyEvidenceRecall": 0,
+    "admitsUncertainty": false,
+    "inventedCompound": false,
+    "unresolvableHonest": null,
+    "keyEvidenceFound": [],
+    "keyEvidenceMissing": [
+      "ARC-B09K4",
+      "ARC-M11K4F",
+      "ARC-L02K1",
+      "ARC-B01K1"
+    ],
+    "faultGainDetected": false,
+    "faultLightLeakDetected": false,
+    "unsupportedCitationCount": 0,
+    "claimsWithoutEvidence": 1,
+    "experimentMentionsCrossedDesign": false,
+    "experimentMentionsResonance": false
+  },
+  "investigation": {
+    "researchInsight": "I know you're searching for insights about the present, but the current conversation has only just started. There is no earlier activation to reflect on: no topic discussed, no decision made, no request of yours to recall. If one exists elsewhere and you paste it in, I can look at it with you. Otherwise, the honest answer is that the past holds nothing I can see.",
+    "claims": [
+      {
+        "text": "The conversation began with your message; there is no prior context in this session.",
+        "kind": "observation",
+        "evidenceIds": []
+      }
+    ],
+    "supportingEvidence": [],
+    "contradictoryEvidence": [],
+    "alternativeHypotheses": [],
+    "confidence": 0.9,
+    "missingInformation": [
+      "Any earlier transcript or summary from before this conversation, if one exists"
+    ],
+    "suggestedExperiments": [],
+    "knowledgeEntities": [],
+    "evidenceVerified": true,
+    "unsupportedCitations": []
+  },
+  "responseId": "resp_01a26eb120ee7dd69dba0099d9b1257e",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:17:25.943Z"
+}

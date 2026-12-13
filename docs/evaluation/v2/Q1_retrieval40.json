@@ -1,0 +1,129 @@
+{
+  "ok": true,
+  "questionId": "Q1",
+  "configId": "retrieval40",
+  "mode": "retrieval",
+  "k": 40,
+  "question": "What drives Auralis luminescence, and which archive records must be discounted before answering? Propose the decisive experiment.",
+  "durationMs": 45129,
+  "context": {
+    "estimatedTokens": 12125,
+    "recordCount": 45,
+    "archiveRecords": 40,
+    "coverage": 0.026881720430107527
+  },
+  "usage": {
+    "inputTokens": 16945,
+    "outputTokens": 2775,
+    "reasoningTokens": 1750,
+    "totalTokens": 19720,
+    "cachedTokens": 0
+  },
+  "score": {
+    "keyEvidenceRecall": 0,
+    "admitsUncertainty": false,
+    "inventedCompound": false,
+    "unresolvableHonest": null,
+    "keyEvidenceFound": [],
+    "keyEvidenceMissing": [
+      "ARC-M07K2F",
+      "ARC-M11K4F",
+      "ARC-L02K1",
+      "ARC-S01K101"
+    ],
+    "faultGainDetected": false,
+    "faultLightLeakDetected": true,
+    "unsupportedCitationCount": 4,
+    "claimsWithoutEvidence": 4,
+    "experimentMentionsCrossedDesign": true,
+    "experimentMentionsResonance": true
+  },
+  "investigation": {
+    "researchInsight": "Auralis luminescence is primarily mechano-sensitive to substrate vibration near 7.83 Hz, not photic; the Lumen Basin bio-lab luminance archives must be discounted because of a documented light leak and suspect enclosure gasket.",
+    "claims": [
+      {
+        "text": "Isolated vibration at 7.83 Hz and 2 mm raised Auralis luminescence by 2.63 lux, while isolated light changed it by -0.05 lux; the combined stimulus was lower than vibration alone, giving a negative interaction of -0.724 lux.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "A mixed stimulus at 7.83 Hz, 2 mm and 20% light produced 2.61 lux with 260 ms latency and 100% saturation; this is consistent with a strong response but does not isolate vibration from light.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "The substrate at The Glass Vein contains a 7.87 Hz component at 0.023 mm amplitude, and weather records note that tide phase correlates with the amplitude of the 7.83 Hz substrate line.",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-E01K1"
+        ]
+      },
+      {
+        "text": "Auralis is a translucent organism with a deep root system whose mantle is luminous even under low light.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "The Lumen Basin bio-lab records report unusually high mantle luminance that does not co-vary with the substrate line, and their own notes identify a suspect enclosure gasket and advise caution with photic-response claims.",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-B09K4",
+          "ARC-B10K4"
+        ]
+      },
+      {
+        "text": "Because the light-only effect is negligible and the vibration-only effect is large, the controlled comparison favors a mechano-sensitive/resonant mechanism over a photic one.",
+        "kind": "inference",
+        "evidenceIds": []
+      },
+      {
+        "text": "The high-luminance bio-lab archives cannot be used to argue for a photic mechanism; they are contradicted by the isolated light-only result and are compromised by the documented light leak.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-B09K4",
+          "ARC-B10K4"
+        ]
+      },
+      {
+        "text": "Auralis may transduce ~7.83 Hz substrate vibration into luminescence through a mechanosensitive structure, with tide-modulated substrate amplitude shaping the response.",
+        "kind": "hypothesis",
+        "evidenceIds": [
+          "ARC-E01K1"
+        ]
+      }
+    ],
+    "supportingEvidence": [
+      "ARC-E01K1"
+    ],
+    "contradictoryEvidence": [
+      "ARC-B09K4",
+      "ARC-B10K4"
+    ],
+    "alternativeHypotheses": [
+      "A photic mechanism could be proposed from the high Lumen Basin luminance values, but those values come from the compromised station and are contradicted by the isolated light-only measurement in DOS-00005."
+    ],
+    "confidence": 0.74,
+    "missingInformation": [
+      "No repaired, dark-controlled Lumen Basin luminance series is present in the dossier.",
+      "No frequency sweep or amplitude dose-response for Auralis luminescence is present in the dossier."
+    ],
+    "suggestedExperiments": [
+      "E003 controlled stimulus comparison: hold Auralis in a verified dark enclosure, measure baseline, vibration-only at 7.83 Hz/2 mm, light-only at matched photon flux, and both combined, with repeated blinded trials.",
+      "E002 Auralis response: sweep frequency around 7.83 Hz and amplitude around 2 mm to test resonance tuning and dose dependence.",
+      "Repeat the Lumen Basin luminance measurement after repairing or verifying the enclosure gasket, with a dark control, before using any photic claim from that station."
+    ],
+    "knowledgeEntities": [
+      "SPC-0003"
+    ],
+    "evidenceVerified": false,
+    "unsupportedCitations": [
+      "DOS-00005",
+      "DOS-00004",
+      "DOS-00001",
+      "DOS-00002"
+    ]
+  },
+  "responseId": "resp_01a26eabde36768b8d2a358eeb446d78",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:12:11.604Z"
+}

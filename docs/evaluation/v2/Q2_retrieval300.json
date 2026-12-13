@@ -1,0 +1,138 @@
+{
+  "ok": true,
+  "questionId": "Q2",
+  "configId": "retrieval300",
+  "mode": "retrieval",
+  "k": 300,
+  "question": "Is the 7.83 Hz substrate line a real planetary signal? Use records from more than one station, and explain any spectra that disagree.",
+  "durationMs": 35662,
+  "context": {
+    "estimatedTokens": 75783,
+    "recordCount": 305,
+    "archiveRecords": 300,
+    "coverage": 0.20161290322580644
+  },
+  "usage": {
+    "inputTokens": 84145,
+    "outputTokens": 3101,
+    "reasoningTokens": 2234,
+    "totalTokens": 87246,
+    "cachedTokens": 84096
+  },
+  "score": {
+    "keyEvidenceRecall": 0.25,
+    "admitsUncertainty": true,
+    "inventedCompound": false,
+    "unresolvableHonest": null,
+    "keyEvidenceFound": [
+      "ARC-M07K2F"
+    ],
+    "keyEvidenceMissing": [
+      "ARC-S01K101",
+      "ARC-S04K201",
+      "ARC-S07K401"
+    ],
+    "faultGainDetected": true,
+    "faultLightLeakDetected": true,
+    "unsupportedCitationCount": 3,
+    "claimsWithoutEvidence": 2,
+    "experimentMentionsCrossedDesign": true,
+    "experimentMentionsResonance": true
+  },
+  "investigation": {
+    "researchInsight": "The dossier supports the 7.83 Hz substrate line as a real, basin-wide signal observed across multiple stations; its origin and full planetary extent are not established.",
+    "claims": [
+      {
+        "text": "The 7.83 Hz substrate line is a genuine multi-station signal, not a single-instrument artifact.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-R01",
+          "ARC-M07K2F",
+          "ARC-B01K1",
+          "ARC-B01K2"
+        ]
+      },
+      {
+        "text": "DOS-00001 records a dominant substrate frequency of 7.87 +/- 0.079 Hz at POI-VEYRITE, consistent with 7.83 Hz within uncertainty, with vibration strengthening as the tide turns.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "Mission synthesis reports six stations showing a narrowband 7.83 Hz line, strongest at the fault margin and weakest on the flats.",
+        "kind": "observation",
+        "evidenceIds": [
+          "ARC-R01"
+        ]
+      },
+      {
+        "text": "The missing K2 resonance line in cycles 4-6 is explained by a documented seismometer gain-stage fault, not by absence of the signal.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-M07K2F"
+        ]
+      },
+      {
+        "text": "K4 bio-lab luminance records from cycles 9-10 are unreliable for photic-response claims because of a documented enclosure light leak.",
+        "kind": "inference",
+        "evidenceIds": [
+          "ARC-B09K4",
+          "ARC-B10K4"
+        ]
+      },
+      {
+        "text": "The 7.83 Hz stimulus elicits a primarily mechano-sensitive Auralis response in controlled lab trials.",
+        "kind": "observation",
+        "evidenceIds": []
+      },
+      {
+        "text": "The line could originate from a deeper resonator coupled through the sealed fault margin, or from a biological process; the dossier does not decide between these.",
+        "kind": "hypothesis",
+        "evidenceIds": [
+          "ARC-R01"
+        ]
+      }
+    ],
+    "supportingEvidence": [
+      "ARC-R01",
+      "ARC-M07K2F",
+      "ARC-B01K1",
+      "ARC-B01K2"
+    ],
+    "contradictoryEvidence": [
+      "ARC-B09K4",
+      "ARC-B10K4"
+    ],
+    "alternativeHypotheses": [
+      "Geological resonator coupled through the fault margin.",
+      "Biological process generating or modulating the substrate line.",
+      "Instrumental artifact, which is disfavored because multiple nominal stations report the line and documented faults explain the disagreeing windows."
+    ],
+    "confidence": 0.72,
+    "missingInformation": [
+      "No direct measurement from the sealed fault margin with a resonance-sensitive instrument is present in the dossier.",
+      "The dossier does not establish whether the line extends beyond the basin."
+    ],
+    "suggestedExperiments": [
+      "E001 Veyrite response at the fault margin and flats to test substrate resonance.",
+      "E002 Auralis response across 7.83 Hz and off-line frequencies to test biological coupling.",
+      "E003 controlled stimulus comparison at K4 after enclosure repair, repeating the crossed vibration/light assay of DOS-00005."
+    ],
+    "knowledgeEntities": [
+      "7.83 Hz substrate line",
+      "Auralis",
+      "Koru",
+      "Kestrel station network",
+      "Glass Terrace K2 seismometer",
+      "Lumen Basin K4 bio lab"
+    ],
+    "evidenceVerified": false,
+    "unsupportedCitations": [
+      "DOS-00001",
+      "DOS-00004",
+      "DOS-00005"
+    ]
+  },
+  "responseId": "resp_01a26eb9a86276c1bd795c726df57a3d",
+  "model": "subq-savant-1.4",
+  "recordedAt": "2026-12-13T09:27:04.550Z"
+}

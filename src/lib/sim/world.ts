@@ -14,7 +14,7 @@ export const SHALLOWS_POIS: PointOfInterest[] = [
 		id: 'POI-STATION',
 		name: 'Field Station Meridian',
 		kind: 'STATION',
-		position: { x: 210, y: 470 },
+		position: { x: 300, y: 470 },
 		radius: 46,
 		description:
 			'A prefabricated research shelter anchored to a basalt shelf. Its instrument rack still holds charge, and a sealed sample locker waits for the first expedition.',
@@ -24,7 +24,7 @@ export const SHALLOWS_POIS: PointOfInterest[] = [
 		id: 'POI-VEYRITE',
 		name: 'The Glass Vein',
 		kind: 'VEYRITE',
-		position: { x: 470, y: 390 },
+		position: { x: 1000, y: 390 },
 		radius: 50,
 		description:
 			'A translucent mineral outcrop threading through the basalt like frozen lightning. The surface hums faintly when the tide turns.',
@@ -34,7 +34,7 @@ export const SHALLOWS_POIS: PointOfInterest[] = [
 		id: 'POI-LITHARA',
 		name: 'Amber Crust',
 		kind: 'LITHARA',
-		position: { x: 665, y: 445 },
+		position: { x: 1650, y: 445 },
 		radius: 42,
 		description:
 			'A rust-gold biofilm spreads across a fracture in the Veyrite, its edges glittering with trapped mineral grains.',
@@ -44,7 +44,7 @@ export const SHALLOWS_POIS: PointOfInterest[] = [
 		id: 'POI-AURALIS',
 		name: 'Lumen Roots',
 		kind: 'AURALIS',
-		position: { x: 815, y: 350 },
+		position: { x: 2400, y: 350 },
 		radius: 46,
 		description:
 			'A translucent organism rises from the shallows on deep root filaments. Its mantle glows softly, pulsing out of phase with the water.',
@@ -54,7 +54,7 @@ export const SHALLOWS_POIS: PointOfInterest[] = [
 		id: 'POI-KORU',
 		name: 'Grazing Hollow',
 		kind: 'KORU',
-		position: { x: 620, y: 560 },
+		position: { x: 2700, y: 560 },
 		radius: 44,
 		description:
 			'A mobile herbivore browses the Auralis fringe, its plated back catching the amber light. It freezes when the ground vibrates.',
@@ -64,7 +64,7 @@ export const SHALLOWS_POIS: PointOfInterest[] = [
 		id: 'POI-FAULT',
 		name: 'Resonance Fault',
 		kind: 'SEALED_FAULT',
-		position: { x: 905, y: 520 },
+		position: { x: 3900, y: 520 },
 		radius: 52,
 		description:
 			'A collapsed cavern mouth sealed by a curtain of dark mineral. Something behind it emits a low, regular pulse that ordinary instruments barely register.',
