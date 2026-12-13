@@ -34,7 +34,10 @@
 </svelte:head>
 
 <div class="menu">
-	<div class="hero"><ShallowsHero class="hero-svg" /></div>
+	<div class="hero">
+		<ShallowsHero class="hero-svg" />
+		<img class="hero-img" src="/art/ui/title-hero.webp" alt="" onerror={(e) => ((e.currentTarget as HTMLElement).style.display = 'none')} />
+	</div>
 	<div class="vignette"></div>
 
 	<header class="top">
@@ -100,6 +103,14 @@
 	.hero :global(.hero-svg) {
 		width: 100%;
 		height: 100%;
+		display: block;
+	}
+	.hero-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 		display: block;
 	}
 	.vignette {

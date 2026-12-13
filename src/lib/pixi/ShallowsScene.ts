@@ -145,7 +145,6 @@ export class ShallowsScene {
 
 		this.buildSky();
 		this.buildFarRidges();
-		this.buildArtBackground();
 		this.buildMidground();
 		this.buildMist();
 		this.buildGround();
@@ -155,6 +154,8 @@ export class ShallowsScene {
 		for (const poi of pois) this.createPoi(poi);
 		this.playerLayer.addChild(this.playerArt);
 		this.buildExplorerSprite();
+		// Keep interactive layers above the painted terrain (re-append moves them last).
+		this.worldLayer.addChild(this.plantsLayer, this.poiLayer, this.playerLayer);
 		this.attachInput();
 		this.host.dataset.artLoaded = String(art?.loaded.length ?? 0);
 		this.host.dataset.artMissing = String(art?.missing.length ?? 0);
@@ -197,6 +198,7 @@ export class ShallowsScene {
 	private starLayers: Graphics[] = [];
 
 	private buildSky(): void {
+		if (this.paintParallax(this.skyLayer, `bg.${this.region?.biome ?? 'SHALLOWS'}.sky`, 0.02)) return;
 		const sky = new Graphics();
 		const bands = 36;
 		for (let i = 0; i < bands; i++) {
@@ -233,24 +235,48 @@ export class ShallowsScene {
 		this.skyLayer.addChild(moon);
 	}
 
-	/** Optional painted parallax layers; procedural layers remain underneath. */
-	private buildArtBackground(): void {
-		if (!this.art || !this.region) return;
-		const layers: { key: string; container: Container; factor: number }[] = [
-			{ key: `bg.${this.region.biome}.sky`, container: this.skyLayer, factor: 0.02 },
-			{ key: `bg.${this.region.biome}.far`, container: this.farLayer, factor: 0.08 },
-			{ key: `bg.${this.region.biome}.mid`, container: this.midLayer, factor: 0.16 },
-			{ key: `bg.${this.region.biome}.ridge`, container: this.ridgeLayer, factor: 0.3 }
-		];
-		for (const layer of layers) {
-			const texture = this.art.get(layer.key);
-			if (!texture) continue;
+	/**
+	 * Painted terrain surface, mirrored to hide non-seamless edges.
+	 * The tile's painted surface sits ~268 px below its top edge, so the tile
+	 * is raised by that offset to align its waterline with the simulated ground.
+	 */
+	private buildArtGround(): void {
+		const texture = this.art?.get(`terrain.${this.region?.biome ?? 'SHALLOWS'}.ground-top`);
+		if (!texture) return;
+		const tileW = 512;
+		const surfaceOffset = 300;
+		const count = Math.ceil(WORLD_WIDTH / tileW) + 1;
+		for (let i = 0; i < count; i++) {
+			const x = i * tileW + tileW / 2;
 			const sprite = new Sprite(texture);
-			const span = 1600 + (WORLD_WIDTH - 1600) * layer.factor + 1600;
-			sprite.width = span;
-			sprite.height = DESIGN_HEIGHT;
-			layer.container.addChild(sprite);
+			sprite.anchor.set(0.5, 0);
+			sprite.x = x;
+			sprite.y = this.groundY(x) - surfaceOffset;
+			if (i % 2 === 1) sprite.scale.x *= -1;
+			this.worldLayer.addChild(sprite);
 		}
+	}
+
+	/**
+	 * Paint a painted parallax layer as a row of mirrored instances.
+	 * Mirroring makes adjacent edges identical, so non-seamless artwork
+	 * repeats without a visible seam. Returns false when the asset is absent.
+	 */
+	private paintParallax(container: Container, key: string, factor: number): boolean {
+		const texture = this.art?.get(key);
+		if (!texture) return false;
+		const span = 1600 + (WORLD_WIDTH - 1600) * factor + 1600;
+		const count = Math.ceil(span / 1600) + 1;
+		for (let i = 0; i < count; i++) {
+			const sprite = new Sprite(texture);
+			sprite.anchor.set(0.5, 0);
+			sprite.width = 1600;
+			sprite.height = DESIGN_HEIGHT;
+			sprite.x = (i + 0.5) * 1600;
+			if (i % 2 === 1) sprite.scale.x *= -1;
+			container.addChild(sprite);
+		}
+		return true;
 	}
 
 	/** Optional animated explorer spritesheet; procedural avatar otherwise. */
@@ -309,9 +335,13 @@ export class ShallowsScene {
 	}
 
 	private buildFarRidges(): void {
-		this.farLayer.addChild(this.ridge(470, 0x1b3436, 0.9, 150, 'far'));
-		this.midLayer.addChild(this.ridge(540, 0x16302f, 0.95, 110, 'mid2'));
-		this.ridgeLayer.addChild(this.ridge(600, 0x0f2226, 0.98, 70, 'near2'));
+		const biome = this.region?.biome ?? 'SHALLOWS';
+		if (!this.paintParallax(this.farLayer, `bg.${biome}.far`, 0.08)) {
+			this.farLayer.addChild(this.ridge(470, 0x1b3436, 0.9, 150, 'far'));
+		}
+		if (!this.paintParallax(this.midLayer, `bg.${biome}.mid`, 0.16)) {
+			this.midLayer.addChild(this.ridge(540, 0x16302f, 0.95, 110, 'mid2'));
+		}
 	}
 
 	private shimmer: Graphics[] = [];
@@ -332,6 +362,7 @@ export class ShallowsScene {
 
 
 	private buildMidground(): void {
+		if (this.paintParallax(this.ridgeLayer, `bg.${this.region?.biome ?? 'SHALLOWS'}.ridge`, 0.3)) return;
 		const spires = new Graphics();
 		for (let i = 0; i < 22; i++) {
 			const x = 100 + i * 165 + noise01(GENESIS_SEED, `spx:${i}`) * 60;
@@ -403,8 +434,10 @@ export class ShallowsScene {
 			ground.closePath().fill({ color, alpha });
 		}
 		this.worldLayer.addChild(ground);
+		this.buildArtGround();
 
-		// ground details
+		// procedural details only where no painted terrain exists
+		if (this.art?.get('terrain.SHALLOWS.ground-top')) return;
 		const details = new Graphics();
 		for (let i = 0; i < 120; i++) {
 			const x = noise01(GENESIS_SEED, `stonex:${i}`) * WORLD_WIDTH;
@@ -433,6 +466,8 @@ export class ShallowsScene {
 	private luminousPlantTips: { g: Graphics; phase: number; base: number }[] = [];
 
 	private buildPlants(): void {
+		const biome = this.region?.biome ?? 'SHALLOWS';
+		if (this.art?.get(`bg.${biome}.mid`) || this.art?.get(`bg.${biome}.ridge`)) return;
 		for (let i = 0; i < 150; i++) {
 			const x = noise01(GENESIS_SEED, `plantx:${i}`) * WORLD_WIDTH;
 			const species = i % 4;
@@ -492,6 +527,8 @@ export class ShallowsScene {
 	}
 
 	private buildForeground(): void {
+		// The painted framing layer replaces the procedural foreground when delivered.
+		if (this.art?.get(`bg.${this.region?.biome ?? 'SHALLOWS'}.ridge`)) return;
 		const reeds = new Graphics();
 		for (let i = 0; i < 60; i++) {
 			const x = noise01(GENESIS_SEED, `fgreeds:${i}`) * 5000;
@@ -553,7 +590,13 @@ export class ShallowsScene {
 
 		const speciesId = poi.id.startsWith('POI-SPECIES-') ? poi.id.slice('POI-SPECIES-'.length) : null;
 		const morphology = speciesId ? this.speciesMorphology[speciesId] : undefined;
-		if (morphology && this.buildOrganismSprites(container, morphology)) {
+		const dome = poi.kind === 'STATION' ? this.art?.get('station.dome') : undefined;
+		if (dome) {
+			const sprite = new Sprite(dome);
+			sprite.anchor.set(0.5, 1);
+			sprite.scale.set(0.46);
+			container.addChild(sprite);
+		} else if (morphology && this.buildOrganismSprites(container, morphology)) {
 			// modular sprites composed from generated morphology
 		} else {
 			const drawn = new Graphics();

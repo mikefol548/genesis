@@ -31,6 +31,7 @@
 
 	let host: HTMLDivElement;
 	let scene: ShallowsScene | null = null;
+	let ready = $state(false);
 
 	onMount(() => {
 		let disposed = false;
@@ -42,6 +43,7 @@
 					return;
 				}
 				scene = s;
+				ready = true;
 				s.setSelected(selected);
 				s.setStates(states);
 				s.setScanner(scanner);
@@ -75,12 +77,25 @@
 </script>
 
 <div class="canvas-host" bind:this={host}></div>
+{#if !ready}
+	<div class="loading mono">CHARGEMENT DE L’ENVIRONNEMENT…</div>
+{/if}
 
 <style>
 	.canvas-host {
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
+	}
+	.loading {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		font-size: 10px;
+		letter-spacing: 0.22em;
+		color: rgba(213, 201, 169, 0.45);
+		background: radial-gradient(circle at 50% 60%, #14282a, #0a1218 70%);
 	}
 	.canvas-host :global(canvas) {
 		display: block;

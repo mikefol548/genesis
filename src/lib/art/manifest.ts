@@ -105,9 +105,9 @@ export const ART_MANIFEST: ArtAsset[] = [
 		path: '/art/character/explorer/explorer.json',
 		type: 'spritesheet',
 		width: 768,
-		height: 864,
+		height: 432,
 		anchor: { x: 0.5, y: 1 },
-		resolution: 2,
+		resolution: 1,
 		essential: true,
 		category: 'character'
 	},

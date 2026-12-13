@@ -1,0 +1,14 @@
+{
+  "files": [
+    "ui.title-hero",
+    "bg.SHALLOWS.sky",
+    "bg.SHALLOWS.far",
+    "bg.SHALLOWS.mid",
+    "bg.SHALLOWS.ridge",
+    "terrain.SHALLOWS.ground-top",
+    "terrain.SHALLOWS.ground-body",
+    "terrain.SHALLOWS.rim",
+    "station.dome",
+    "character.explorer"
+  ]
+}

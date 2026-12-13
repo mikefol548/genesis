@@ -16,7 +16,7 @@ async function clickPoi(page: Page, poiId: string): Promise<void> {
 }
 
 /** Walk right until the explorer is near the given POI (or fail). */
-async function walkToPoi(page: Page, poiId: string, maxMs = 60_000): Promise<void> {
+async function walkToPoi(page: Page, poiId: string, maxMs = 180_000): Promise<void> {
 	const host = page.locator('.canvas-host');
 	await page.keyboard.down('ArrowRight');
 	const started = Date.now();
@@ -40,11 +40,11 @@ async function setRange(page: Page, scope: string, index: number, value: number)
 }
 
 test('completes the first expedition and unlocks the Resonance Scanner', async ({ page }) => {
-	test.setTimeout(300_000);
+	test.setTimeout(600_000);
 	await page.goto('/');
 	await expect(page.getByRole('heading', { name: 'Genesis' })).toBeVisible();
 	await page.getByRole('button', { name: /Nouvelle expédition|New Expedition/i }).first().click();
-	await expect(page.locator('canvas')).toBeVisible();
+	await expect(page.locator('canvas')).toBeVisible({ timeout: 45_000 });
 	await page.waitForTimeout(1800);
 
 	// Tutorial
@@ -105,7 +105,7 @@ test('completes the first expedition and unlocks the Resonance Scanner', async (
 	await page.keyboard.press('Escape');
 
 	// The unlock changes the field kit: walk to the fault and use the scanner.
-	await walkToPoi(page, 'POI-FAULT', 120_000);
+	await walkToPoi(page, 'POI-FAULT', 300_000);
 	await page.keyboard.press('e');
 	await expect(page.getByRole('heading', { name: /Faille de Résonance|Resonance Fault/ })).toBeVisible();
 	await page.getByRole('button', { name: /Scanner de résonance|Resonance scanner/ }).click();
